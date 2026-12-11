@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AlertTriangle, Inbox, Loader2 } from "lucide-react";
+import { AlertTriangle, Ban, Flame, Inbox, Layers, Loader2, Search, Snowflake, UsersRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { label } from "@/lib/format";
 
@@ -17,14 +17,15 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function Panel({ title, description, actions, children, className, bodyClassName }: {
-  title?: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string;
+export function Panel({ title, description, actions, children, className, bodyClassName, icon: Icon }: {
+  title?: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; bodyClassName?: string; icon?: LucideIcon;
 }) {
   return (
-    <section className={cn("min-w-0 rounded-xl border bg-card", className)}>
+    <section className={cn("staff-panel min-w-0 rounded-xl border bg-card", className)}>
       {(title || actions) && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-3.5">
-          <div className="min-w-0 flex-1 basis-56">
+          {Icon && <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#eff8e4] text-[#388020]"><Icon className="size-5" aria-hidden /></span>}
+          <div className="min-w-0 flex-1">
             {title && <h2 className="text-sm font-semibold text-foreground">{title}</h2>}
             {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
           </div>
@@ -36,18 +37,21 @@ export function Panel({ title, description, actions, children, className, bodyCl
   );
 }
 
-export function Stat({ label: l, value, hint, tone = "default" }: {
-  label: string; value: ReactNode; hint?: ReactNode; tone?: "default" | "hot" | "warm" | "cold" | "alert" | "muted";
+export function Stat({ label: l, value, hint, tone = "default", icon }: {
+  label: string; value: ReactNode; hint?: ReactNode; tone?: "default" | "hot" | "warm" | "cold" | "alert" | "muted"; icon?: LucideIcon;
 }) {
-  const dot = { default: "bg-primary", hot: "bg-[#dc2626]", warm: "bg-warning", cold: "bg-sky-500", alert: "bg-warning", muted: "bg-slate-400" }[tone];
+  const [ToneIcon, color] = ({
+    default: [UsersRound, "bg-[#e9f6d6] text-[#478119]"], hot: [Flame, "bg-red-50 text-red-600"],
+    warm: [Layers, "bg-amber-50 text-amber-600"], cold: [Snowflake, "bg-blue-50 text-blue-600"],
+    alert: [Search, "bg-yellow-50 text-yellow-700"], muted: [Ban, "bg-stone-100 text-stone-600"],
+  } as const)[tone];
+  const Icon = icon ?? ToneIcon;
   return (
-    <div className="rounded-xl border bg-card px-4 py-3.5">
-      <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <span className={cn("size-1.5 rounded-full", dot)} aria-hidden />
-        {l}
-      </div>
-      <div className="tabular mt-1.5 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
+    <div className="staff-stat flex min-w-0 flex-wrap items-center gap-3 border bg-card p-4">
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-2xl", color)}><Icon className="size-5" aria-hidden /></span>
+      <div className="min-w-0"><div className="tabular text-2xl leading-tight font-bold">{value}</div>
+        <div className="text-sm text-muted-foreground">{l}</div></div>
+      {hint && <div className="w-full text-xs text-muted-foreground">{hint}</div>}
     </div>
   );
 }

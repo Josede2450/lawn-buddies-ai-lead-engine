@@ -28,7 +28,7 @@ function readRecent(): RecentChat[] {
 }
 
 function writeRecent(list: RecentChat[]) {
-  localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 12)));
+  localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 50)));
   listeners.forEach((l) => l());
 }
 
@@ -39,6 +39,11 @@ function subscribe(cb: () => void) {
     listeners.delete(cb);
     window.removeEventListener("storage", cb);
   };
+}
+
+/** Used by the "Lawn Buddies" logo on other pages, so "home" shows the welcome screen. */
+export function forgetCurrentChat() {
+  localStorage.removeItem(CURRENT_KEY);
 }
 
 export function useRecentChats() {

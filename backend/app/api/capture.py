@@ -21,6 +21,7 @@ from app.models import User
 from app.security.deps import get_current_user
 from app.security.rate_limit import client_key, limiter
 from app.services import chat, files, intake, worker
+from app.services.app_config import get_config
 
 public = APIRouter(prefix="/api/public", tags=["public capture"])
 staff = APIRouter(prefix="/api/capture", tags=["capture (staff)"])
@@ -107,6 +108,23 @@ def _conv_or_404(db: Session, session_id: str):
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation not found")
     return conv
+
+
+class MyChats(BaseModel):
+    session_ids: list[str] = Field(max_length=50)
+
+
+@public.post("/appointments")
+def my_appointments(body: MyChats, request: Request, db: Session = Depends(get_db)) -> dict:
+    """Upcoming visits for this browser's own chats. POST so session ids stay out of URLs and logs."""
+    limiter.check(client_key(request, "my_appointments"), 60)
+    return {"items": chat.upcoming_appointments(db, body.session_ids)}
+
+
+@public.get("/services")
+def public_services(db: Session = Depends(get_db)) -> dict:
+    """Names of the services currently offered (admins can change them in Settings)."""
+    return {"services": list(get_config(db).supported_services.values())}
 
 
 @public.post("/chat/start")

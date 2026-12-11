@@ -6,6 +6,7 @@ const BACKEND_URL = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  devIndicators: false,
   partialPrefetching: true,
   experimental: {
     // Staff pages are an auth-gated client shell that loads data in the browser after the session

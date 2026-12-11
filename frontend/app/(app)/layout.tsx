@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
-import { AppShell } from "@/components/app/shell";
+import { Suspense, type ReactNode } from "react";
+import { AssistantApp } from "@/components/assistant/assistant-app";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
-  return <AppShell>{children}</AppShell>;
+  return <Suspense><AssistantApp>{children}</AssistantApp></Suspense>;
 }

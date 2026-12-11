@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 960" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="blade" x2="1" y2=".4" gradientUnits="objectBoundingBox">
+      <stop stop-color="#bcd29c"/>
+      <stop offset=".55" stop-color="#dce7c9"/>
+      <stop offset="1" stop-color="#b8ce92"/>
+    </linearGradient>
+    <g id="grain">
+      <path d="M0 0C-21-6-32-23-34-49C-14-41 1-23 0 0Z" fill="url(#blade)"/>
+      <path d="M0 0Q-21-25-34-49L-48-90" stroke="#b3c78f" stroke-width="1.15" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <!-- Long, folded blades grow from the same curved stem as the seed head. -->
+  <g opacity=".68">
+    <path d="M14 972C36 880 107 771 272 698C231 742 212 789 144 822C78 855 43 914 14 972Z" fill="url(#blade)"/>
+    <path d="M15 967C80 827 169 819 272 698" stroke="#fcfff5" stroke-width="2"/>
+    <path d="M100 803C81 713 37 700 20 580C71 640 117 694 100 803Z" fill="url(#blade)"/>
+    <path d="M100 803Q86 708 20 580" stroke="#fcfff5" stroke-width="1.6"/>
+    <path d="M174 641C188 548 258 480 326 442C298 492 290 528 244 564C207 591 190 614 174 641Z" fill="url(#blade)"/>
+    <path d="M174 641C211 549 266 534 326 442" stroke="#fcfff5" stroke-width="1.8"/>
+  </g>
+  <path d="M6 977C62 841 131 763 179 626C220 510 222 418 241 318Q263 202 286 92" stroke="#b5c993" stroke-width="2.8" opacity=".72"/>
+  <g opacity=".76">
+    <use href="#grain" transform="translate(236 350) rotate(8) scale(1.18)"/>
+    <use href="#grain" transform="translate(240 329) rotate(8) scale(-1.12 1.12)"/>
+    <use href="#grain" transform="translate(246 294) rotate(10) scale(1.08)"/>
+    <use href="#grain" transform="translate(251 269) rotate(10) scale(-1.02 1.02)"/>
+    <use href="#grain" transform="translate(257 239) rotate(10) scale(.98)"/>
+    <use href="#grain" transform="translate(262 215) rotate(10) scale(-.92 .92)"/>
+    <use href="#grain" transform="translate(268 185) rotate(11) scale(.85)"/>
+    <use href="#grain" transform="translate(273 160) rotate(11) scale(-.78 .78)"/>
+    <use href="#grain" transform="translate(279 130) rotate(13) scale(.69)"/>
+    <use href="#grain" transform="translate(283 107) rotate(13) scale(-.59 .59)"/>
+    <use href="#grain" transform="translate(286 93) rotate(35) scale(.75)"/>
+  </g>
+</svg>

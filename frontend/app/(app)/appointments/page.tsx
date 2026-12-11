@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { CalendarCheck2, CalendarDays, CircleCheck, CircleX } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState, ErrorState, Loading, PageHeader, Panel, Stat } from "@/components/app/bits";
 import { useApi } from "@/hooks/use-api";
@@ -32,8 +33,8 @@ function Row({ a, onStatus }: { a: Appointment; onStatus: (a: Appointment, s: Ap
   const p = dateParts(a.starts_at);
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
-      <div className="w-14 shrink-0 overflow-hidden rounded-lg border text-center" aria-hidden>
-        <p className="bg-primary py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">{p.month}</p>
+      <div className="w-14 shrink-0 overflow-hidden rounded-xl border border-[#d6e8c3] bg-[#f3f9ec] text-center" aria-hidden>
+        <p className="bg-[#d9efad] py-0.5 text-xs font-bold tracking-wide text-[#26471b] uppercase">{p.month}</p>
         <p className="tabular py-1 text-lg leading-tight font-semibold">{p.day}</p>
       </div>
       <div className="min-w-0 flex-1 basis-52">
@@ -88,11 +89,11 @@ export default function AppointmentsPage() {
       {data && data.items.length > 0 && (
         <div className="grid gap-6">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Stat label="Upcoming" value={upcoming.length} />
-            <Stat label="Completed" tone="muted" value={data.items.filter((a) => a.status === "completed").length} />
-            <Stat label="Cancelled" tone="alert" value={data.items.filter((a) => a.status === "cancelled").length} />
+            <Stat icon={CalendarDays} label="Upcoming" value={upcoming.length} />
+            <Stat icon={CircleCheck} label="Completed" tone="muted" value={data.items.filter((a) => a.status === "completed").length} />
+            <Stat icon={CircleX} label="Cancelled" tone="alert" value={data.items.filter((a) => a.status === "cancelled").length} />
           </div>
-          <Panel title="Upcoming visits" description="Soonest first" bodyClassName="p-0">
+          <Panel icon={CalendarCheck2} title="Upcoming visits" description="Soonest first" bodyClassName="p-0">
             {upcoming.length === 0
               ? <p className="p-5 text-sm text-muted-foreground">Nothing coming up.</p>
               : <ul className="divide-y">{upcoming.map((a) => <Row key={a.id} a={a} onStatus={setStatus} />)}</ul>}

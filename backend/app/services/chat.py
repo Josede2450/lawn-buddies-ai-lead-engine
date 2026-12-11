@@ -84,6 +84,18 @@ def current_appointment(db: Session, conv: Conversation) -> Appointment | None:
                                                Appointment.status == "booked").order_by(Appointment.id.desc()))
 
 
+def upcoming_appointments(db: Session, session_ids: list[str]) -> list[dict]:
+    """Booked visits still ahead, for the chats whose secret session ids the caller holds."""
+    now = datetime.now().strftime("%Y-%m-%dT%H:%M")
+    rows = db.execute(
+        select(Appointment, Conversation.session_id)
+        .join(Conversation, Conversation.id == Appointment.conversation_id)
+        .where(Conversation.session_id.in_(session_ids), Appointment.status == "booked", Appointment.starts_at >= now)
+        .order_by(Appointment.starts_at)
+    ).all()
+    return [{**appointment_public(a), "session_id": sid} for a, sid in rows]
+
+
 def public_view(db: Session, conv: Conversation) -> dict:
     """What the customer may see: their transcript, a reference and their own appointment.
     No captured fields, scores or statuses."""

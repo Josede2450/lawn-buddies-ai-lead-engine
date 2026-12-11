@@ -2,26 +2,29 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Loader2, Sprout } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, LockKeyhole, Mail, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { forgetCurrentChat } from "@/hooks/use-assistant";
 import { ApiError, post } from "@/lib/api";
+import "./login.css";
+import { BrandLeaf } from "@/components/brand-leaf";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("admin@example.com");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (busy || !email.trim() || !password) return;
     setBusy(true);
     setError(null);
     try {
       await post("/api/auth/login", { email, password });
-      router.replace("/dashboard");
+      window.location.replace("/dashboard");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Login failed");
       setBusy(false);
@@ -29,60 +32,69 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1fr_1.1fr]">
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-forest p-10 text-white lg:flex">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-lg bg-leaf text-forest"><Sprout className="size-5" aria-hidden /></span>
-          <span className="font-heading text-lg font-semibold">Lawn Buddies</span>
-        </div>
-        <div className="max-w-md">
-          <h1 className="font-heading text-4xl leading-[1.1] font-semibold">Every lead, read, sorted and stored, without guessing.</h1>
-          <p className="mt-4 text-sm leading-relaxed text-green-100/80">
-            A local AI reads customer messages and business records. Plain code checks every fact, scores every lead and
-            decides what happens next. Nothing leaves this computer.
-          </p>
-        </div>
-        <p className="text-xs text-green-100/60">Prototype · synthetic data only · local Ollama model</p>
-        <svg aria-hidden className="pointer-events-none absolute -right-24 -bottom-24 size-[420px] text-white/[0.04]" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeWidth="2" />
-          <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" strokeWidth="2" />
-          <circle cx="100" cy="100" r="44" fill="none" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      </div>
+    <div className="login-layout">
+      <header className="login-header">
+        <Link href="/" onClick={forgetCurrentChat} aria-label="Lawn Buddies home" className="login-brand">
+          <BrandLeaf className="size-11 shrink-0" />
+          <span>
+            <strong>Lawn Buddies</strong>
+            <small>Lawn Care &amp; Pest Control</small>
+          </span>
+        </Link>
+        <Link href="/" className="login-chat-link">
+          <MessageCircle size={18} aria-hidden />
+          <span>Customer assistant</span>
+        </Link>
+      </header>
 
-      <div className="flex items-center justify-center p-6">
-        <form onSubmit={submit} className="fade-in w-full max-w-sm" noValidate>
-          <div className="mb-8 lg:hidden flex items-center gap-2">
-            <span className="grid size-8 place-items-center rounded-lg bg-primary text-white"><Sprout className="size-4" aria-hidden /></span>
-            <span className="font-heading text-lg font-semibold">Lawn Buddies</span>
-          </div>
-          <h2 className="font-heading text-2xl font-semibold tracking-tight">Sign in</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Staff access to the lead management dashboard.</p>
+      <main className="login-main">
+        <div className="login-surface">
+          <section className="login-story" aria-labelledby="workspace-title">
+            <div className="login-intro">
+              <h2 id="workspace-title">Staff workspace</h2>
+              <p>Review incoming leads, follow up with customers and manage lawn care appointments.</p>
+            </div>
+          </section>
 
-          <div className="mt-6 grid gap-4">
-            <div className="grid gap-1.5">
-              <label htmlFor="email" className="text-xs font-medium">Email</label>
-              <Input id="email" type="email" autoComplete="username" required value={email}
-                     onChange={(e) => setEmail(e.target.value)} className="h-10" />
-            </div>
-            <div className="grid gap-1.5">
-              <label htmlFor="password" className="text-xs font-medium">Password</label>
-              <Input id="password" type="password" autoComplete="current-password" required value={password}
-                     onChange={(e) => setPassword(e.target.value)} className="h-10" />
-            </div>
-            {error && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-            <Button type="submit" disabled={busy || !password} className="pressable h-10 text-sm">
-              {busy && <Loader2 className="size-4 animate-spin" aria-hidden />} Sign in
-            </Button>
-          </div>
-          <p className="mt-6 text-xs text-muted-foreground">
-            The demo admin password is generated by the setup script and stored in your local <code className="font-mono">.env</code>.
-          </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Not staff? <Link href="/" className="font-medium text-primary hover:underline">Chat with the AI assistant</Link>.
-          </p>
-        </form>
-      </div>
+          <section className="login-panel" aria-labelledby="sign-in-title">
+            <form onSubmit={submit} className="login-form">
+              <span className="login-key"><LockKeyhole size={23} aria-hidden /></span>
+              <h1 id="sign-in-title">Sign in</h1>
+              <p className="login-description">Use your staff account to open the dashboard.</p>
+
+              <div className="login-fields">
+                <label htmlFor="email">Email</label>
+                <div className="login-input">
+                  <Mail aria-hidden />
+                  <Input id="email" type="email" autoComplete="username" required value={email}
+                         onChange={e => setEmail(e.target.value)} />
+                </div>
+
+                <label htmlFor="password">Password</label>
+                <div className="login-input">
+                  <LockKeyhole aria-hidden />
+                  <Input id="password" type={showPassword ? "text" : "password"} placeholder="Enter your password"
+                         autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
+                  <button type="button" className="login-reveal" aria-label={showPassword ? "Hide password" : "Show password"}
+                          onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff size={19} aria-hidden /> : <Eye size={19} aria-hidden />}
+                  </button>
+                </div>
+              </div>
+
+              {error && <p role="alert" className="login-error">{error}</p>}
+              <Button type="submit" className="login-submit" disabled={busy || !email.trim() || !password}>
+                {busy ? "Signing in?" : "Sign in"}
+                {busy ? <Loader2 className="motion-safe:animate-spin" aria-hidden /> : <ArrowRight aria-hidden />}
+              </Button>
+              <details className="login-help">
+                <summary>Where is the demo password?</summary>
+                <p>The setup script saves the demo admin password in your local <code>.env</code> file.</p>
+              </details>
+            </form>
+          </section>
+        </div>
+      </main>
     </div>
   );
 }

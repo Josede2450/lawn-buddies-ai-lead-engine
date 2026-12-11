@@ -29,7 +29,7 @@ export function HBarChart({ data, title }: { data: Record<string, number>; title
       <ResponsiveContainer width="100%" height={Math.max(140, rows.length * 30 + 10)}>
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 32, bottom: 0, left: 0 }} barCategoryGap={6}>
           <XAxis type="number" hide allowDecimals={false} />
-          <YAxis type="category" dataKey="name" width={136} tickLine={false} axisLine={false}
+          <YAxis type="category" dataKey="name" width={100} tickLine={false} axisLine={false}
                  tick={{ fontSize: 12, fill: INK }} />
           <Tooltip {...tooltipStyle} formatter={(v) => [v, "Leads"]} />
           <Bar dataKey="value" fill={SERIES.inbound} radius={[0, 4, 4, 0]} maxBarSize={18} isAnimationActive={false}>

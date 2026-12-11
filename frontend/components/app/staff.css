@@ -1,0 +1,54 @@
+.staff-workspace {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  --background: #f7f9fb;
+  --foreground: #10263c;
+  --muted-foreground: #526679;
+  --border: #dfe6eb;
+  background: var(--background);
+  color: var(--foreground);
+}
+.staff-toolbar {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px clamp(12px, 2vw, 32px);
+  border-bottom: 1px solid var(--border);
+  background: #fff;
+  flex-shrink: 0;
+}
+.staff-title { display: flex; align-items: center; gap: 12px; font-size: 1.25rem; letter-spacing: -.025em; }
+.staff-title svg { box-sizing: content-box; padding: 11px; color: #357921; background: #e9f7dd; border-radius: 14px; }
+.staff-menu-trigger { padding: 10px; border-radius: 12px; }
+.staff-menu-trigger:hover { background: #eff5eb; }
+.staff-sidebar nav a[aria-current="page"],
+.staff-sidebar nav a[aria-current="page"]:hover { background: #e3f1d7; color: #173e26; font-weight: 700; }
+.staff-scroll { flex: 1; min-height: 0; min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.staff-content { max-width: 2100px; margin: 0 auto; padding: clamp(16px, 2.1vw, 38px); }
+.staff-content h1 { color: #09253b; font-family: var(--font-body), sans-serif; font-weight: 700; font-size: clamp(1.7rem, 2vw, 2.5rem); }
+.staff-panel, .staff-stat { border-radius: 20px; background: white; box-shadow: 0 4px 16px -9px #16304933; }
+.staff-panel > header h2 { font-size: 1rem; }
+.dashboard-summary { padding: clamp(16px, 1.9vw, 32px); border: 1px solid #dde6db; border-radius: 24px; background: linear-gradient(112deg,#fff 15%,#f3f9ee 76%,#e7f4d9); margin-bottom: 20px; }
+.dashboard-summary > div { margin-bottom: 0; }
+.dashboard-metrics .staff-stat:first-child { background: #092b43; color: #fff; border-color: #092b43; }
+.dashboard-metrics .staff-stat:first-child .text-muted-foreground { color: #e1ebee; }
+@media (min-width: 64rem) {
+  .staff-workspace { grid-column: 2 / -1; }
+  .staff-toolbar { min-height: 96px; }
+}
+@media (min-width: 70rem) {
+  .staff-toolbar { min-height: 102px; }
+}
+@media (min-width: 1500px) {
+  .dashboard-details { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.05fr); }
+}
+@media (max-width: 640px) {
+  .staff-title { font-size: 1rem; }
+  .staff-title svg { display: none; }
+  .staff-toolbar { gap: 8px; min-height: 60px; }
+}

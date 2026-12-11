@@ -49,6 +49,15 @@ def logout(response: Response, user: User = Depends(get_current_user), db: Sessi
     return {"ok": True}
 
 
+@router.get("/session")
+def session(request: Request, db: Session = Depends(get_db)) -> dict:
+    """Who is signed in, for the public page. Signed out is a normal answer (user: null), not an error."""
+    try:
+        return {"user": user_out(get_current_user(request, db))}
+    except HTTPException:
+        return {"user": None}
+
+
 @router.get("/me")
 def me(user: User = Depends(get_current_user)) -> dict:
     return user_out(user)

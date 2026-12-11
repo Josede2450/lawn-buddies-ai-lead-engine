@@ -111,6 +111,13 @@ def test_out_of_area_is_never_booked(client, fake_llm, db):
     assert out["appointment"] is None and db.query(Appointment).count() == 0
 
 
+def test_session_reports_signed_in_user_without_erroring_when_signed_out(client):
+    r = client.get("/api/auth/session")
+    assert r.status_code == 200 and r.json() == {"user": None}
+    from tests.conftest import ADMIN_PW, _login
+    assert _login(client, "admin@example.com", ADMIN_PW).get("/api/auth/session").json()["user"]["email"] == "admin@example.com"
+
+
 def test_appointments_require_staff_login_and_status_updates(client, fake_llm, db):
     sid, _ = _ready_to_book(client, fake_llm)
     _say(client, sid, fake_llm, f"{_next_weekday()} at 10am")
@@ -121,3 +128,19 @@ def test_appointments_require_staff_login_and_status_updates(client, fake_llm, d
     assert staff.patch(f"/api/appointments/{aid}", json={"status": "cancelled"}).json()["status"] == "cancelled"
     assert staff.get(f"/api/public/chat/{sid}").json()["appointment"] is None
     assert staff.get("/api/appointments").json()["upcoming"] == 0
+
+
+def test_my_appointments_only_returns_this_browsers_upcoming_visits(client, fake_llm, db):
+    sid, _ = _ready_to_book(client, fake_llm)
+    booked = _say(client, sid, fake_llm, f"{_next_weekday()} at 10am")["appointment"]
+    mine = client.post("/api/public/appointments", json={"session_ids": [sid]}).json()["items"]
+    assert [a["reference"] for a in mine] == [booked["reference"]] and mine[0]["session_id"] == sid
+    assert client.post("/api/public/appointments", json={"session_ids": ["not-my-chat"]}).json() == {"items": []}
+    db.query(Appointment).one().status = "cancelled"
+    db.commit()
+    assert client.post("/api/public/appointments", json={"session_ids": [sid]}).json() == {"items": []}
+
+
+def test_public_services_lists_what_is_offered(client):
+    services = client.get("/api/public/services").json()["services"]
+    assert "Lawn mowing" in services and not any("Pest" in s for s in services)

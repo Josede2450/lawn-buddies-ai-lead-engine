@@ -1,0 +1,107 @@
+﻿.login-layout {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #f7f9fb;
+  color: #10263c;
+  font-family: var(--font-body), sans-serif;
+}
+
+.login-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 84px;
+  padding: 1rem clamp(1rem, 4vw, 4.5rem);
+  background: white;
+  border-bottom: 1px solid #dfe6eb;
+}
+
+.login-brand, .login-chat-link { display: inline-flex; align-items: center; gap: .7rem; }
+.login-brand strong, .login-brand small { display: block; }
+.login-brand strong { font-size: clamp(1.3rem, 2vw, 1.65rem); letter-spacing: -.045em; line-height: 1.1; }
+.login-brand small { margin-top: .2rem; text-transform: uppercase; font-size: .65rem; letter-spacing: .11em; }
+.login-chat-link { padding: .65rem 1rem; border: 1px solid #dbe4e8; border-radius: 999px; font-size: .9rem; font-weight: 600; }
+.login-chat-link:hover { background: #f1f6ed; }
+.login-layout :is(a, button, summary):focus-visible { outline: 2px solid #397b32; outline-offset: 3px; }
+
+.login-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vw, 5rem);
+}
+.login-surface {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
+  width: min(100%, 1160px);
+  overflow: hidden;
+  border: 1px solid #dce5e2;
+  border-radius: 26px;
+  background: white;
+  box-shadow: 0 14px 52px -32px #173a4a42;
+}
+.login-story {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(2rem, 4vw, 4rem);
+  background: #edf5e5;
+}
+.login-story::before, .login-story::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.login-story::before {
+  inset: 30% 0 0;
+  background: url("/lawn-buddies/chat-lawn.webp") center 66% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, black 52%);
+}
+.login-story::after {
+  inset: 0;
+  background: url("/lawn-buddies/sidebar-wheat.svg") right top / 42% 100% no-repeat;
+  opacity: .6;
+}
+.login-intro { max-width: 26rem; }
+.login-intro h2 { font-size: clamp(2.7rem, 4.3vw, 4rem); line-height: 1; font-weight: 700; letter-spacing: -.06em; text-wrap: balance; }
+.login-intro p { max-width: 32ch; margin-top: 1.1rem; color: #314b45; font-size: 1.06rem; line-height: 1.55; }
+.login-panel { display: grid; place-items: center; padding: clamp(2rem, 4.8vw, 4.75rem); }
+.login-form { width: 100%; max-width: 26rem; }
+.login-key { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: #e9f7dd; color: #357921; }
+.login-form h1 { margin-top: 1rem; font-size: clamp(2rem, 3vw, 2.65rem); line-height: 1.15; font-weight: 700; letter-spacing: -.045em; }
+.login-description, .login-help p { color: #526679; line-height: 1.5; }
+.login-description { margin-top: .35rem; }
+.login-fields { margin-top: 1.8rem; }
+.login-fields label { display: block; margin-bottom: .45rem; font-size: .92rem; font-weight: 650; }
+.login-input + label { margin-top: 1rem; }
+.login-input { position: relative; }
+.login-input > svg { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); width: 18px; color: #657788; pointer-events: none; }
+.login-input input { height: 48px; padding-inline: 2.65rem .85rem; font-size: 1rem; border: 1px solid #cbd6dc; border-radius: 11px; }
+.login-input #password { padding-right: 3rem; }
+.login-input input:focus-visible { border-color: #518340; box-shadow: 0 0 0 3px #e8f4df; }
+.login-reveal { position: absolute; right: 3px; top: 2px; display: grid; width: 44px; height: 44px; place-items: center; color: #526679; border-radius: 9px; }
+.login-reveal:hover { background: #f1f6ed; }
+.login-submit { width: 100%; height: 48px; margin-top: 1.4rem; border-radius: 12px; background: #06263e; color: white; font-size: 1rem; font-weight: 650; }
+.login-submit:hover:enabled { background: #153c56; }
+.login-submit:disabled { opacity: .72; }
+.login-error { margin-top: .9rem; padding: .75rem; background: #fff2f1; color: #982e24; border-radius: 8px; font-size: .9rem; }
+.login-help { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e3e9ec; font-size: .875rem; }
+.login-help summary { width: fit-content; cursor: pointer; color: #36546a; }
+.login-help p { margin-top: .5rem; }
+
+@media (max-width: 760px) {
+  .login-header { min-height: 70px; }
+  .login-main { background: url("/lawn-buddies/sidebar-wheat.svg") right bottom / min(65vw, 300px) 100% no-repeat, #f4f8ef; }
+  .login-surface { grid-template-columns: 1fr; max-width: 480px; border-radius: 20px; }
+  .login-story { display: none; }
+  .login-panel { padding: clamp(1.35rem, 5vw, 2.8rem); }
+}
+@media (max-width: 420px) {
+  .login-header { gap: .5rem; }
+  .login-brand { gap: .35rem; }
+  .login-brand img { width: 34px; height: 34px; }
+  .login-brand small { font-size: .52rem; }
+  .login-chat-link { padding: .5rem .65rem; gap: .35rem; font-size: .78rem; }
+}

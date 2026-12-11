@@ -16,7 +16,7 @@ Open http://127.0.0.1:3000. No sign-in: this is what a customer sees.
 
 The customer never sees a score or classification.
 
-Now click **Staff sign in** and log in as `admin@example.com` with the password from your local `.env`. **Appointments** (and the dashboard) lists the booked visit; you can mark it completed or cancelled. **Conversations** shows the transcript, what was captured and a link to the lead.
+Now click **Sign in** (bottom left) and log in as `admin@example.com` with the password from your local `.env`. **Appointments** (and the dashboard) lists the booked visit; you can mark it completed or cancelled. **Conversations** shows the transcript, what was captured and a link to the lead.
 
 ## 1. A brand-new inbound message (2 min)
 
