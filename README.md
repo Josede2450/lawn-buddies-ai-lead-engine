@@ -119,7 +119,9 @@ I compared the prototype with what a mature AI lead system for a home-services b
 3. **Better intent accuracy, measured honestly.** Intent is 71% strict on 42 cases. Next: have a person review the labels, which were written with the AI assistant, add consented real messages, run the evaluation on every change, and send low-confidence cases to a person.
 4. **Live takeover.** Staff reply inside a flagged chat. Today "Contact a specialist" only flags it.
 5. **Learning from outcomes.** Record won and lost jobs and tune the score weights from them.
-6. **CRM sync and production hardening.** Jobber or HubSpot sync, PostgreSQL with encryption at rest, a persistent job queue, SSO and HTTPS.
+6. **CRM sync and production hardening.** Jobber or HubSpot sync, PostgreSQL with encryption at rest, a persistent job queue and HTTPS.
+7. **Stronger security and finer role-based access.** Staff sign in with Google (or Microsoft) through OAuth/SSO, with two-factor authentication. More roles than today's admin and reviewer (for example owner, office manager, crew lead and read-only), each seeing only the leads and actions it needs, managed from a user screen. Also: password reset, account lockout, token revocation, a Content-Security-Policy, CAPTCHA and phone or email verification before a booking holds a slot, shared rate limits (Redis), and an outside security review. Today's controls and gaps are listed in [docs/SECURITY.md](docs/SECURITY.md).
+8. **More testing.** Run every test automatically on each change (CI). Add a person-reviewed and larger evaluation set (including Spanish and new injection attacks), permission tests that check every route for every role, an automated security scan (for example OWASP ZAP), load tests on the chat and the worker, and accessibility checks.
 
 ---
 

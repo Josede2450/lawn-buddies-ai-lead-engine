@@ -59,7 +59,8 @@ To decide what to build next, I compared this prototype with what a mature AI le
 | CRM and job software sync (for example Jobber or HubSpot) | Missing | CSV export only |
 | Production database and job queue | Partial | SQLite and an in-process worker |
 | Monitoring and alerts for AI calls | Partial | Every AI run is logged with status, attempts and latency; no alerting |
-| Team accounts and sign-in | Partial | Argon2 passwords, roles, CSRF protection, rate limits, audit log; users are created from the command line, with no user management screen or SSO |
+| Team accounts and sign-in | Partial | Argon2 passwords, two roles (admin, reviewer), CSRF protection, rate limits, audit log; users are created from the command line, with no user management screen, Google/SSO sign-in or two-factor authentication |
+| Automated testing pipeline | Partial | 91 backend tests, live AI tests, Playwright E2E and a labeled evaluation, all run by hand; no CI, load tests or security scan |
 | Encryption at rest, data retention, privacy requests | Missing | |
 | Hosting the model | Missing | Needs a GPU server, or a hosted open-weight model, to serve real traffic |
 
@@ -70,4 +71,6 @@ To decide what to build next, I compared this prototype with what a mature AI le
 3. **Better intent accuracy, measured honestly.** Have a person review the labels, add real anonymized messages with consent, run the evaluation on every change, and send low-confidence cases to a person.
 4. **Live takeover.** Let staff reply inside a customer's chat when it's flagged.
 5. **Learning from outcomes.** Record won and lost jobs, then tune the score weights from that data.
-6. **CRM sync and production hardening.** PostgreSQL, a persistent job queue, SSO and encryption at rest.
+6. **CRM sync and production hardening.** PostgreSQL, a persistent job queue, HTTPS and encryption at rest.
+7. **Stronger security and finer role-based access.** Google (or Microsoft) sign-in through OAuth/SSO with two-factor authentication; more roles than admin and reviewer (owner, office manager, crew lead, read-only), each limited to the leads and actions it needs, with a user management screen; password reset, account lockout, token revocation, a Content-Security-Policy, CAPTCHA and contact verification before a booking holds a slot, Redis-backed rate limits, and an outside security review. See [SECURITY.md](SECURITY.md) for today's controls and known gaps.
+8. **More testing.** Continuous integration that runs every test on each change; a larger, person-reviewed evaluation set with Spanish and new injection attacks; permission tests covering every route for every role; an automated security scan (for example OWASP ZAP); load tests on the chat and the worker; and accessibility checks.
