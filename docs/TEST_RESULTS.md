@@ -14,10 +14,10 @@ Environment: Windows 11, Python 3.13.15, Node 22.23.4, Ollama 0.40.21 (`qwen2.5:
 | Frontend type check | `npx tsc --noEmit` | exit 0 |
 | Frontend lint (incl. React Compiler rules) | `npx eslint .` | exit 0, 0 problems |
 | Frontend production build | `npm run build` | success |
-| E2E, live stack | `npx playwright test` | **7 passed** (1.6 min) |
+| E2E, live stack | `npx playwright test` | **7 passed** (1.3 min) |
 | Responsive (in E2E) | public assistant + 11 staff pages × 390 / 768 / 1440 px | no horizontal overflow, no console errors |
-| Secret scan of shipped files | custom scan (local secret values, key patterns, personal emails) | 163 files, **0 hits** |
-| Clean-copy install | extract the ZIP, `scripts/setup.ps1`, `pytest` | exit 0, 85 passed (details below) |
+| Secret scan of shipped files | custom scan (local secret values, key patterns, personal emails) | 237 files, **0 hits** |
+| Clean-copy install | extract the ZIP, `scripts/setup.ps1`, `pytest` | exit 0, 91 passed (details below) |
 
 ## Backend: mocked suite (latest run)
 
@@ -104,6 +104,6 @@ Bugs found this way and fixed (with regression tests): timestamps without a UTC 
 
 Performed by Claude Code on the final code.
 
-- The ZIP was extracted into an empty folder and `scripts/setup.ps1` was run there: exit 0 (virtualenv, packages, database, admin, frontend build, models, knowledge index). The mocked backend suite passed in that copy: **85 passed**. Python packages, npm packages and Ollama models were already cached on this machine, so a first install elsewhere will take longer and needs a download.
+- The ZIP was extracted into an empty folder and `scripts/setup.ps1` was run there: exit 0 (virtualenv, packages, database, admin, frontend build, models, knowledge index). The mocked backend suite passed in that copy: **91 passed**. (An earlier attempt on 2026-12-11 failed in setup; see coding-assistant mistake C-12.) Python packages, npm packages and Ollama models were already cached on this machine, so a first install elsewhere will take longer and needs a download.
 - Starting a clean copy with `scripts/start.ps1` and running the full Playwright suite against it passed (**7 passed**) on the version just before appointment booking was added. It was not repeated after that change; the 7-test run above used the development server.
-- Secret scan of the packaged files: 163 files, **0 hits**.
+- Secret scan of the packaged files: 237 files, **0 hits**.
