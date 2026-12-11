@@ -38,6 +38,7 @@ There are two separate kinds of AI in this project, and this document keeps them
 | C-9 | Several React components synchronized state in effects, and a table header was created during render. | ESLint (React Compiler rules) after the pages were written. | Refactored to derived state, keyed remounts and module-level components. Lint is now clean. |
 | C-10 | Pages overflowed horizontally at 390 px because grid items didn't shrink around wide tables. | Playwright responsive check (overflow measured per page). | `min-w-0` on panels and wrapping panel headers. All pages pass at 390/768/1440. |
 | C-11 | After adding a show-password button to the sign-in page, the E2E login helper's `getByLabel("Password")` matched two elements, so every staff E2E test failed. | Playwright responsive run (strict-mode violation). | Exact label match. All E2E tests pass again. |
+| C-12 | The Windows setup script generated the admin password with `(New-Secret 12).Substring(0, 16)`: 16 base64 characters with `+ / =` stripped, so it was sometimes shorter than 16 and setup crashed. The first clean-copy install passed by luck. | Second clean-copy install of the final ZIP failed with `ArgumentOutOfRangeException`. | Generate 24 bytes (32 characters) before taking 16; checked 300 times. |
 
 Runtime model failures (the product's AI getting things wrong) are in [AI_FAILURES.md](AI_FAILURES.md).
 

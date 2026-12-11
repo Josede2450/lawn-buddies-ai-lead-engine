@@ -31,7 +31,7 @@ if (-not $ollama) { Write-Warning "Ollama not found. Install it free from https:
 Step "Creating .env with generated secrets (kept local, never committed)"
 if (-not (Test-Path .env)) {
   $jwt = New-Secret 48
-  $pw = (New-Secret 12).Substring(0, 16)
+  $pw = (New-Secret 24).Substring(0, 16)  # 32 characters before stripping + / =, so 16 always remain
   (Get-Content .env.example) -replace '^JWT_SECRET=.*', "JWT_SECRET=$jwt" -replace '^ADMIN_PASSWORD=.*', "ADMIN_PASSWORD=$pw" |
     Set-Content -Encoding ascii .env
   Write-Host "Created .env. Demo admin: admin@example.com / $pw  (also stored in .env)" -ForegroundColor Yellow
