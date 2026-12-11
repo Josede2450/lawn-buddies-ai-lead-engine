@@ -38,7 +38,8 @@ Common machinery (`backend/app/agents/base.py`):
 - **Guarantees in code:**
   - Captured fields are grounded against **what the customer typed** (not the assistant's own words).
   - A lead is created once the customer states a service need or a contact detail (or asks for a person), and is re-queued for processing only when captured facts change. A pure question ("what are your hours?") creates no lead.
-  - If the new message puts the property outside the service area, code appends a note saying so, whatever the model wrote.
+  - If the new message puts the property outside New Jersey, code replaces the reply with "we're currently only operating in New Jersey", whatever the model wrote. A message that is just a 5-digit ZIP is read by code.
+  - If the model claims a visit is booked and no appointment exists, code replaces the claim with what is still missing (F-09).
   - The public API returns only the transcript, a status and a reference number: never captured fields, scores or classifications.
   - If the model fails, the customer sees a transparent "AI model is unavailable" message, not an invented answer.
   - **The model never books anything.** `services/scheduling.py` reads the day and time from the customer's words, checks office hours and existing bookings, and creates the appointment. The timing question and the confirmation are written by code.

@@ -39,7 +39,7 @@ Status key:
 | Deterministic scoring, separate inbound/outbound profiles, configurable weights | `scoring/engine.py`, Settings | Verified (unit tests; settings API tests) |
 | Hot ≥ 75 / Warm 45–74 / Cold below | `scoring/engine.py` | Verified. Note: the brief said "Cold < 44", which leaves a gap at 44; implemented as Cold < 45. |
 | Qualification statuses incl. spam, existing customer, failed | `scoring/engine.py` | Verified (unit tests, evaluation) |
-| Service-area check: exact, unknown ≠ out of area, conflicts | `scoring/service_area.py` | Verified (unit tests) |
+| Service-area check: all New Jersey ZIPs served, other states declined, unknown ≠ out of area, town/ZIP conflicts | `scoring/service_area.py` | Verified (unit tests; live chat with 10001, 07102, 08002) |
 | Duplicate detection, linked not dropped | `services/dedupe.py` | Verified (API + regression tests) |
 | Next-action rules | `scoring/actions.py` | Verified (unit tests) |
 | Manual corrections with provenance, rescore without AI | `PATCH /api/leads/{id}`, `rescore_lead` | Verified (API tests) |

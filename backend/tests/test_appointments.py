@@ -144,3 +144,23 @@ def test_my_appointments_only_returns_this_browsers_upcoming_visits(client, fake
 def test_public_services_lists_what_is_offered(client):
     services = client.get("/api/public/services").json()["services"]
     assert "Lawn mowing" in services and not any("Pest" in s for s in services)
+
+
+def test_ai_cannot_claim_a_booking_that_does_not_exist():
+    from app.services.chat import _CLAIMS_BOOKED
+
+    for claim in ["Perfect, Jose. I've booked your one-time lawn mowing service for December 12th at 12 PM.",
+                  "You're all booked!", "Your visit is scheduled for Saturday.", "I have scheduled your visit."]:
+        assert _CLAIMS_BOOKED.search(claim), claim
+    for fine in ["What day and time would you like to book?", "Would you like to get a visit scheduled?",
+                 "Once I have your ZIP code I can book it."]:
+        assert not _CLAIMS_BOOKED.search(fine), fine
+
+
+def test_missing_zip_says_not_booked_and_what_is_needed(db):
+    from app.services.app_config import get_config
+    from app.services.chat import not_booked_message
+
+    captured = {"requested_service": "lawn mowing", "service_category": "lawn_mowing",
+                "customer_name": "Jordan Lee", "phone": "732-555-0142"}
+    assert not_booked_message(captured, get_config(db)) == "Your visit isn't booked yet. I still need your town or 5-digit ZIP code."

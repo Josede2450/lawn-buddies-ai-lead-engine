@@ -1,6 +1,6 @@
 # Test results
 
-All results below were produced by **Claude Code** (the AI coding assistant) running the commands on the development machine on 2026-12-10/11. They are copied from actual command output. Nothing here was run by hand by the author.
+All results below were produced by **Claude Code** (the AI coding assistant) running the commands on the development machine on 2026-12-10/11 (re-run on the final code on 2026-12-11). They are copied from actual command output. Nothing here was run by hand by the author.
 
 Environment: Windows 11, Python 3.13.15, Node 22.23.4, Ollama 0.40.21 (`qwen2.5:7b`, `qwen2.5:3b`, `nomic-embed-text`), AMD RX 9070 XT 16 GB, Chrome (for Playwright).
 
@@ -8,9 +8,9 @@ Environment: Windows 11, Python 3.13.15, Node 22.23.4, Ollama 0.40.21 (`qwen2.5:
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend unit + integration (model mocked) | `cd backend && pytest` | **85 passed**, 12 deselected (live) |
+| Backend unit + integration (model mocked) | `cd backend && pytest` | **91 passed**, 12 deselected (live) |
 | Live model tests | `pytest tests/live -m live` | **11 passed, 1 xfailed** (documented F-02) |
-| AI evaluation, 57 labeled cases | `python -m scripts.manage evaluate` | see [EVALUATION.md](EVALUATION.md) (6 runs) |
+| AI evaluation, 57 labeled cases | `python -m scripts.manage evaluate` | see [EVALUATION.md](EVALUATION.md) (7 runs; latest #7 on 7B: strict 0.714, 0.000 hallucination after grounding, 3/3 injection) |
 | Frontend type check | `npx tsc --noEmit` | exit 0 |
 | Frontend lint (incl. React Compiler rules) | `npx eslint .` | exit 0, 0 problems |
 | Frontend production build | `npm run build` | success |
@@ -22,7 +22,7 @@ Environment: Windows 11, Python 3.13.15, Node 22.23.4, Ollama 0.40.21 (`qwen2.5:
 ## Backend: mocked suite (latest run)
 
 ```
-85 passed, 12 deselected in 16.18s
+91 passed, 12 deselected in 14.79s
 ```
 
 The mocked suite replaces Ollama with a scripted fake (`tests/conftest.py`), so it tests *our* code deterministically: scoring and qualification rules, service area, actions, grounding, regex contacts, injection detection, delimiter neutralization, CSV formula protection, Argon2, strict schemas, bounded retries and no fabricated fallback, Ollama-down behavior, auth (cookie, CSRF header, roles, tampered token, rate limits), the full inbound workflow (capture → process → correction without AI → status → search → dashboard → audit safety → delete), discovery, chat grounding, automatic lead capture and re-scoring, streaming, human handoff, appointment day/time parsing, booking, double-booking and rescheduling, import/export, settings validation, data reset, and the regression tests for every bug found later (UTC timestamps, greeting encoding, outbound duplicates, ZIP-as-city).

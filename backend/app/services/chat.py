@@ -46,6 +46,12 @@ CHECKLIST = [
     ("frequency", "one-time or recurring service (and how often)", lambda f: f.get("frequency")),
 ]
 _CHANGE_WORDS = re.compile(r"resched|\bchange\b|\bmove\b|\binstead\b|\bactually\b|different (day|time)|make it|can we do", re.I)
+# The model sometimes claims it booked a visit. Only code books, so such a claim is replaced when nothing exists.
+_CLAIMS_BOOKED = re.compile(
+    r"\b(?:i|we)(?:['’]ve| have)?\s+(?:now\s+|just\s+|already\s+)?(?:booked|scheduled|confirmed)\s+(?:your|you|the|a|an|that|it)\b"
+    r"|\byou(?:['’]re| are)\s+(?:now\s+|all\s+)?(?:booked|scheduled)\b"
+    r"|\b(?:visit|appointment|service|booking|mowing)\b[^.?!]{0,60}?\b(?:is|has been)\s+(?:now\s+)?(?:booked|scheduled|confirmed)\b",
+    re.I)
 MAX_TURNS = 30
 FORM_FIELDS = {"customer_name", "email", "phone", "city", "state", "zip_code", "requested_service", "frequency",
                "requested_date", "property_type", "budget"}
@@ -55,8 +61,10 @@ HANDOFF_WITH_CONTACT = ("Thanks — I've asked our team to contact you personall
                         "Meanwhile I'm still here if you have other questions.")
 HANDOFF_NO_CONTACT = ("Happy to get a person involved — I've flagged this conversation for our team. "
                       "What's the best email or phone number for them to reach you? (Please use made-up details in this demo.)")
-OUT_OF_AREA_NOTE = ("Just so you know, that location appears to be outside our current service area — "
-                    "a team member can confirm.")
+OUT_OF_AREA_NOTE = ("Sorry, we're currently only operating in New Jersey, so we can't service that location. "
+                    "If the property is in New Jersey, what's its 5-digit ZIP code?")
+# A message that is just a ZIP code (optionally "zip is ...") is read by code, not left to the model.
+_ZIP_REPLY = re.compile(r"^\s*(?:(?:my\s+)?zip(?:\s*code)?(?:\s+is)?\s*:?\s*)?(\d{5})\s*[.!]?\s*$", re.I)
 SYSTEM_ERROR = ("Sorry — I can't answer right now because the AI model is unavailable. Your message is saved; "
                 "please try again in a moment.")
 
@@ -214,6 +222,21 @@ def booking_missing(captured: dict, cfg: BusinessConfig) -> list[str]:
     return missing
 
 
+def not_booked_message(captured: dict, cfg: BusinessConfig) -> str:
+    """Tell the customer plainly that nothing is booked yet, and what is still needed."""
+    missing = booking_missing(captured, cfg)
+    status = _area(captured, cfg).status
+    if status == "out_of_area":
+        return OUT_OF_AREA_NOTE
+    if "location" in missing and status == "conflict":
+        return "Your visit isn't booked yet: that town and ZIP code don't match. Could you check the 5-digit ZIP code?"
+    wording = {"service": "the service you need", "location": "your town or 5-digit ZIP code",
+               "name": "your name", "contact": "a phone number or email"}
+    needs = [wording[m] for m in missing] or ["the day and time you'd like"]
+    listed = needs[0] if len(needs) == 1 else f"{', '.join(needs[:-1])} and {needs[-1]}"
+    return f"Your visit isn't booked yet. I still need {listed}."
+
+
 def _visit(captured: dict) -> tuple[date | None, time | None]:
     d, t = captured.get("visit_date"), captured.get("visit_time")
     return (date.fromisoformat(d) if d else None), (time.fromisoformat(t) if t else None)
@@ -320,8 +343,13 @@ def turn(db: Session, conv: Conversation, message: str, llm: LLMClient | None = 
         captured["visit_time"] = said_time.strftime("%H:%M")
     for k, v in pattern_contacts(text).items():
         captured[k] = v
+    said_zip = _ZIP_REPLY.match(text)
+    if said_zip:
+        captured["zip_code"] = said_zip.group(1)
+        captured.pop("city", None)  # an earlier town may not belong to this ZIP
+        captured.pop("state", None)
     # When code is likely to write this reply (booking step), don't stream model text that gets replaced.
-    code_reply_likely = appt is None and "?" not in text and len(booking_missing(captured, cfg)) <= 1
+    code_reply_likely = bool(said_zip) or (appt is None and "?" not in text and len(booking_missing(captured, cfg)) <= 1)
     retrieval = rag.search(db, text, k=3)
 
     last_sent = [""]
@@ -348,10 +376,10 @@ def turn(db: Session, conv: Conversation, message: str, llm: LLMClient | None = 
                 captured[k] = v
         answer = result.output.reply.strip()[:800]
         # The model was told the area status from *before* this message. If this message is what put the
-        # property outside the area, code says so itself rather than leaving the customer uninformed.
+        # property outside New Jersey, code says so itself instead of using the model's answer.
         area_now = _area(captured, cfg)
-        if area_now.status == "out_of_area" and area.status != "out_of_area" and "outside" not in answer.lower():
-            answer += f"\n\n{OUT_OF_AREA_NOTE}"
+        if area_now.status == "out_of_area" and (said_zip or area.status != "out_of_area"):
+            answer = OUT_OF_AREA_NOTE
         reply = {"role": "assistant", "content": answer, "kind": "ai",
                  "sources": [r.doc_id for r in retrieval.results], "at": utcnow().isoformat()}
     else:
@@ -366,6 +394,12 @@ def turn(db: Session, conv: Conversation, message: str, llm: LLMClient | None = 
             if step.pop("append", False):
                 step["content"] = f"{reply['content']}\n\n{step['content']}"
             reply = {**reply, "kind": "ai", **step}
+        if not current_appointment(db, conv):
+            if _CLAIMS_BOOKED.search(reply["content"]):
+                reply["content"] = step["content"] if step else not_booked_message(captured, cfg)
+            elif not step and (said_date or said_time) and booking_missing(captured, cfg):
+                # They picked a day or time but something else still blocks the booking: say so.
+                reply["content"] = not_booked_message(captured, cfg)
 
     msgs.append(reply)
     conv.messages = msgs

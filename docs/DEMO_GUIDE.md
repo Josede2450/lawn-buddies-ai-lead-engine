@@ -33,7 +33,7 @@ Press **Process with local AI**. The lead is saved first, then processed by the 
 - **Deterministic decision:** each scoring criterion with points and the reason, the rule version, qualification reasons and missing info ("unknown, not negative").
 - **Recommended next action** (chosen by rules) and an **AI draft · not sent** with the knowledge-base sections it was based on.
 
-Change the pipeline status (e.g. Contacted), reload the page: it persists. Try **Correct fields**: change the city to a town outside the service area and watch the score and status recompute with **no AI call**.
+Change the pipeline status (e.g. Contacted), reload the page: it persists. Try **Correct fields**: change the state to NY and watch the score and status recompute with **no AI call**.
 
 ## 2. Edge cases worth showing (2 min)
 
@@ -52,7 +52,7 @@ Submit these one at a time and compare the outcomes. The right column is what th
 - **Lead Capture → Import & demo data → Load demo messages (15–40).** Leads appear immediately as queued and are processed in the background.
 - Or import `sample_data/inbound_import_sample.csv`. It includes a row starting with `=HYPERLINK(...)`, to show that CSV export neutralizes formulas.
 
-**Dashboard:** live totals, Hot/Warm/Cold, needs review, excluded, leads per day (inbound vs outbound), by source and service, top leads, recent activity.
+**Overview:** total, hot and booked counts, AI run success, leads per day (inbound vs outbound), recent leads, automation health, leads by service, admin shortcuts and upcoming appointments. The header search opens All Leads filtered by your text.
 
 ## 4. Outbound discovery (2 min)
 

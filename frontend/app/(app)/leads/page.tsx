@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Copy, Download, Loader2, Search } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,8 +35,14 @@ function SortHead({ k, children, sort, onToggle }: { k: SortKey; children: strin
 
 export default function LeadsPage() {
   const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [debounced, setDebounced] = useState("");
+  const query = useSearchParams().get("q") ?? ""; // set by the search box in the header
+  const [search, setSearch] = useState(query);
+  const [debounced, setDebounced] = useState(query);
+  const [seenQuery, setSeenQuery] = useState(query);
+  if (query !== seenQuery) {
+    setSeenQuery(query);
+    setSearch(query);
+  }
   const [f, setF] = useState({ lead_type: "", source: "", service: "", priority: "", status: "", date_from: "", date_to: "" });
   const [sort, setSort] = useState<Sort>({ key: "created_at", order: "desc" });
   const [page, setPage] = useState(1);

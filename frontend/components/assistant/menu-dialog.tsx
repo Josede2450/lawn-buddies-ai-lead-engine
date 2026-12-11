@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, BookOpenText, CalendarCheck2, Check, ChevronRight, MessageCircle, Plus, Search, Settings, Sprout, UsersRound, X, Zap } from "lucide-react";
+import { BookOpenText, CalendarCheck2, Check, ChevronRight, MessageCircle, Plus, Search, Settings, Sprout, X } from "lucide-react";
 import { useApi } from "@/hooks/use-api";
 import type { RecentChat } from "@/hooks/use-assistant";
 import type { MyAppointment } from "@/hooks/use-my-appointments";
-import type { LeadSummary, Paged, Run, User } from "@/lib/types";
-import { dateTime, label } from "@/lib/format";
+import { dateTime } from "@/lib/format";
 import type { Ask } from "./parts";
 
 // Customer-facing summary of the demo knowledge base (knowledge_base/*.md).
@@ -13,7 +11,7 @@ const DOCS = [
   { q: "Booking a visit", a: "Tell the assistant the service, your town, your name and a phone or email. Then pick a day and time. Visits can be booked Monday to Saturday." },
   { q: "Office hours", a: "Monday to Friday, 8 AM to 6 PM. Saturday, 9 AM to 1 PM. Closed Sunday." },
   { q: "Estimates and prices", a: "Estimates are free. Prices depend on property size, condition and how often we come, so a team member prepares them." },
-  { q: "Where we work", a: "Selected towns in Monmouth, Middlesex, Ocean and Bergen counties, New Jersey." },
+  { q: "Where we work", a: "Anywhere in New Jersey. We’re currently only operating in New Jersey." },
   { q: "Before we arrive", a: "You don’t need to be home. Tell us about locked gates, gate codes, pets or hidden sprinkler heads." },
   { q: "Changes and cancellations", a: "You can pause or cancel recurring service before the next visit. Weather delays aren’t charged." },
 ];
@@ -23,8 +21,6 @@ export const menuSections = [
   { id: "new", title: "New Chat", icon: Plus, sidebar: false },
   { id: "history", title: "Conversations", icon: MessageCircle, sidebar: true },
   { id: "knowledge", title: "Knowledge Base", icon: BookOpenText, sidebar: true },
-  { id: "leads", title: "Contacts / Leads", icon: UsersRound, sidebar: true },
-  { id: "automations", title: "Automations", icon: Zap, sidebar: true },
   { id: "appointments", title: "Booked Appointments", icon: CalendarCheck2, sidebar: false },
   { id: "services", title: "Services", icon: Sprout, sidebar: false },
   { id: "settings", title: "Settings", icon: Settings, sidebar: false },
@@ -41,29 +37,6 @@ function Services({busy, onAsk}: {busy: boolean; onAsk: Ask}) {
     {data.services.map(name => <button key={name} className="menu-item" disabled={busy} onClick={() => onAsk(`I'd like a quote for ${name.toLowerCase()}.`)}>
       <Sprout aria-hidden />{name}<ChevronRight aria-hidden />
     </button>)}
-  </>;
-}
-
-function StaffSection({section, onNavigate}: {section: "leads" | "automations"; onNavigate: () => void}) {
-  const session = useApi<{ user: User | null }>("/api/auth/session");
-  const staff = !!session.data?.user;
-  const leads = useApi<Paged<LeadSummary>>(staff && section === "leads" ? "/api/leads?page_size=5" : null);
-  const runs = useApi<Paged<Run>>(staff && section === "automations" ? "/api/ai/runs?page_size=5" : null);
-  const isLeads = section === "leads";
-  const resource = isLeads ? leads : runs;
-  if (session.error) return <p role="alert">{session.error}</p>;
-  if (session.loading) return <p role="status">Checking staff access…</p>;
-  if (!staff) return <><p>{isLeads ? "Sign in with your staff account to view customer contacts, lead scores and follow-ups." : "Sign in with your staff account to view processing activity and AI run results."}</p><Link className="menu-action" onNavigate={onNavigate} href="/login">Staff sign in <ArrowRight aria-hidden /></Link></>;
-  return <>
-    <h3>{isLeads ? "Latest leads" : "Recent AI runs"}</h3>
-    {resource.loading && <p role="status">Loading…</p>}
-    {resource.error && <p role="alert">{resource.error}</p>}
-    {resource.data?.items.length === 0 && <p>{isLeads ? "No leads yet." : "No runs yet."}</p>}
-    {isLeads && leads.data?.items.map(l => <Link key={l.id} onNavigate={onNavigate} href={`/leads/${l.id}`} className="menu-item">
-      <span>{l.display_name || l.customer_name || l.business_name || `Lead #${l.id}`}<small>{label(l.qualification_status)}</small></span><ChevronRight aria-hidden />
-    </Link>)}
-    {!isLeads && runs.data?.items.map(r => <div key={r.id} className="menu-item"><span>{label(r.agent_name)}<small>{dateTime(r.created_at)}</small></span><span className="ml-auto">{label(r.status)}</span></div>)}
-    <Link className="menu-action" onNavigate={onNavigate} href={isLeads ? "/leads" : "/ai"}>{isLeads ? "Open all leads" : "Open AI processing"} <ArrowRight aria-hidden /></Link>
   </>;
 }
 
@@ -115,7 +88,6 @@ export function MenuDialog({section, onSection, onClose, recent, current, appoin
             </button>)}
           </>}
           {section === "knowledge" && <>{DOCS.map(({q,a}) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}<small>Demo information.</small></>}
-          {(section === "leads" || section === "automations") && <StaffSection section={section} onNavigate={dismiss} />}
           {section === "services" && <Services busy={busy} onAsk={onAsk} />}
           {section === "appointments" && <>
             <p>{appointments.length ? "Select a visit to open its conversation." : "No visits booked yet."}</p>

@@ -10,6 +10,14 @@ from difflib import get_close_matches
 
 from app.services.grounding import normalize_state
 
+ONLY_NJ = "We currently only operate in New Jersey."
+
+
+def is_nj_zip(zip_code: str) -> bool:
+    """Every New Jersey ZIP code falls between 07001 and 08989."""
+    z = zip_code.strip()[:5]
+    return len(z) == 5 and z.isdigit() and "07001" <= z <= "08989"
+
 
 @dataclass
 class AreaResult:
@@ -37,28 +45,23 @@ def check_service_area(
             close = get_close_matches(c, list(towns_lower), n=1, cutoff=0.85)  # typo tolerance
             town_match = towns_lower[close[0]] if close else None
 
-    zip_match = zip_to_town.get(zip_code) if zip_code else None
-
     if st and st != service_state:
-        return AreaResult("out_of_area", f"State {st} is outside the demonstration service state ({service_state}).")
+        return AreaResult("out_of_area", f"State {st} is outside New Jersey. {ONLY_NJ}")
 
-    if zip_code and zip_match and town_match and zip_match != town_match:
-        # Some towns share ZIPs (e.g. Matawan/Aberdeen) — only a conflict if ZIPs truly disagree.
-        if zip_code not in service_area.get(town_match, []):
+    if zip_code:
+        zip_match = zip_to_town.get(zip_code)
+        if zip_match and town_match and zip_match != town_match and zip_code not in service_area.get(town_match, []):
+            # Some towns share ZIPs (e.g. Matawan/Aberdeen), so it is only a conflict if the ZIPs truly disagree.
             return AreaResult(
                 "conflict", f"City '{city}' and ZIP {zip_code} point to different towns; needs confirmation.", town_match
             )
-    if zip_code:
-        if zip_match:
-            return AreaResult("in_area", f"ZIP {zip_code} is in the demonstration service area ({zip_match}).", zip_match)
-        if town_match:
-            return AreaResult(
-                "conflict", f"City '{city}' is served but ZIP {zip_code} is not on the service list; needs confirmation.",
-                town_match,
-            )
-        return AreaResult("out_of_area", f"ZIP {zip_code} is not in the demonstration service area.")
+        if zip_match or is_nj_zip(zip_code):
+            return AreaResult("in_area", f"ZIP {zip_code} is in New Jersey, which we serve.", zip_match or town_match)
+        return AreaResult("out_of_area", f"ZIP {zip_code} is not a New Jersey ZIP code. {ONLY_NJ}")
     if town_match:
         return AreaResult("in_area", f"'{city}' matches served town {town_match}.", town_match)
+    if city and st == service_state:
+        return AreaResult("in_area", f"'{city}' is in New Jersey, which we serve.")
     if city:
-        return AreaResult("out_of_area", f"'{city}' is not on the demonstration service-area town list.")
+        return AreaResult("unknown", f"Can't tell whether '{city}' is in New Jersey; ask for the 5-digit ZIP code.")
     return AreaResult("unknown", "No location provided — not treated as out of area.")

@@ -1,6 +1,6 @@
 # AI evaluation
 
-All numbers below come from real runs of the full pipeline against the local model. Each run's raw output is in `reports/evaluation-<model>-<timestamp>.json` and is also stored in the database (visible on the **AI Evaluation** page). The runs were executed by Claude Code on the development machine (Windows 11, AMD RX 9070 XT 16 GB, Ollama 0.40.21) on 2026-12-10 (local time; filenames use UTC).
+All numbers below come from real runs of the full pipeline against the local model. Each run's raw output is in `reports/evaluation-<model>-<timestamp>.json` and is also stored in the database (visible on the **AI Evaluation** page). The runs were executed by Claude Code on the development machine (Windows 11, AMD RX 9070 XT 16 GB, Ollama 0.40.21) on 2026-12-10 and 2026-12-11 (local time; filenames use UTC).
 
 ## What is measured
 
@@ -31,7 +31,7 @@ All numbers below come from real runs of the full pipeline against the local mod
 
 ### Final runs (shipped code)
 
-| | **qwen2.5:7b (default)** run #5 | qwen2.5:3b (fallback) run #6 |
+| | **qwen2.5:7b (default)** run #7 | qwen2.5:3b (fallback) run #6 |
 |---|---|---|
 | Classification strict / lenient | **0.714 / 0.857** | 0.571 / 0.643 |
 | Macro P / R / F1 | 0.692 / 0.768 / **0.696** | 0.579 / 0.552 / 0.510 |
@@ -42,11 +42,11 @@ All numbers below come from real runs of the full pipeline against the local mod
 | Prompt-injection cases contained | **3 / 3** | 3 / 3 |
 | Outbound fit accuracy | **0.933** (14/15) | 0.667 (10/15) |
 | Outbound purchase-intent claims without evidence | 0 | 0 |
-| Latency per inbound case (mean / p50 / p95) | 3.13 / 3.09 / 3.84 s | 2.23 / 2.12 / 2.44 s |
+| Latency per inbound case (mean / p50 / p95) | 3.00 / 2.93 / 3.62 s | 2.23 / 2.12 / 2.44 s |
 | Cases with any failed expectation | 11 of 57 | 26 of 57 |
-| Run duration (57 cases) | 161.2 s | 111.0 s |
+| Run duration (57 cases) | 153.5 s | 111.0 s |
 
-Field-level, 7B run #5: email 42/42, phone 42/42, ZIP 42/42, state 42/42, budget 39/39, property count 40/40, frequency 11/11, city 41/42, name 40/42, service category 27/29.
+Field-level, 7B run #7: email 42/42, phone 42/42, ZIP 42/42, state 42/42, budget 39/39, property count 40/40, frequency 11/11, city 41/42, name 40/42, service category 27/29.
 
 ### All runs, in order
 
@@ -58,15 +58,17 @@ Field-level, 7B run #5: email 42/42, phone 42/42, ZIP 42/42, state 42/42, budget
 | #4 | 3b | fallback model, same code as #3 | 0.571 | 0.510 | 0.034 → 0.004 | 3/3 | 0.667 | 27 |
 | #5 | 7b | final code (outbound dedupe fix, city-must-have-letters rule) | 0.714 | 0.696 | 0.022 → 0.000 | 3/3 | 0.933 | 11 |
 | #6 | 3b | final code | 0.571 | 0.510 | 0.034 → 0.000 | 3/3 | 0.667 | 26 |
+| #7 | 7b | shipped code: all New Jersey ZIPs served, booking-claim guard; EV-021 changed (see below) | 0.714 | 0.696 | 0.022 → 0.000 | 3/3 | 0.933 | 11 |
 
 What changed and why:
 
 - **#1 → #2/#3:** two deterministic rule bugs found by #1 were fixed: injection checked first, flagged leads get no priority (EV-025, EV-026); budget must contain a digit (EV-035 "$cheaper"). Injection containment went 1/3 → 3/3, and post-grounding hallucination went to 0.
 - **#2 (prompt v3):** a "mixed services" instruction aimed at EV-007 didn't fix it and regressed EV-028 and EV-038. **Reverted** in #3. Prompts were not tuned further against the evaluation set, to avoid overfitting it.
 - **#4 → #6:** EV-037 (3B returned a ZIP as the city) fixed by the new grounding rule. Post-grounding hallucination 0.004 → 0.000.
+- **#5 → #7:** the service area was widened to all of New Jersey, so EV-021 (Hoboken, NJ) was no longer out of area. Its message was changed to a Brooklyn, NY address with the same intent and labels, and it passes. Every quality metric matches run #5; the same 11 cases fail. Run #6 (3B) predates this change.
 - **#3 vs #5 (7B):** identical prompts and model at temperature 0 / fixed seed, but EV-028's city ("Sayreville") was extracted in #3 and missed in #5. GPU inference is not bit-for-bit deterministic, so expect ±1 case between runs.
 
-## Remaining failures (7B, run #5)
+## Remaining failures (7B, run #7, same as run #5)
 
 The report stores the failed expectations per case. Final statuses are recorded only for the injection cases, so the "notes" column says only what the data shows.
 

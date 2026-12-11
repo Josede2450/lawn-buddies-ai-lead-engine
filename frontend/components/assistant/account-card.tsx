@@ -2,14 +2,28 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, LayoutDashboard, LogIn, LogOut } from "lucide-react";
+import { ArrowRight, ChevronDown, LayoutDashboard, LogIn, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { post } from "@/lib/api";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const STRIP = "flex min-h-[104px] w-full items-center gap-3 bg-white/75 px-7 text-left backdrop-blur-[2px] hover:bg-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#168d36]";
-const ITEM = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-[15px] font-medium text-[#101719] hover:bg-[#e4f6e4]";
+
+/** Small monitor drawing for the dashboard popup. */
+function Monitor() {
+  return (
+    <svg viewBox="0 0 64 56" className="account-monitor" aria-hidden>
+      <path d="M26 42h12l2 9H24z" fill="#b9d3c2" />
+      <rect x="18" y="50" width="28" height="3" rx="1.5" fill="#e8f3ec" />
+      <rect x="3" y="3" width="58" height="40" rx="5" fill="#eef7f0" />
+      <rect x="8" y="8" width="48" height="30" rx="2" fill="#0c5a30" />
+      <path d="M13 15h16M13 20h9" stroke="#e8f3ec" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M13 33l6-6 4 3 7-7" fill="none" stroke="#b5f23d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M37 34v-6M42 34V24M47 34V20M52 34V15" stroke="#b5f23d" strokeWidth="3" />
+    </svg>
+  );
+}
 
 /** Bottom of the sidebar: who is signed in, or a sign-in button. Customers never need to sign in. */
 export function AccountCard({ user, onSignedOut }: { user: User | null; onSignedOut: () => void }) {
@@ -41,9 +55,20 @@ export function AccountCard({ user, onSignedOut }: { user: User | null; onSigned
   return (
     <div className="relative" onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}>
       {open && (
-        <div id="account-menu" className="fade-in absolute right-4 bottom-[calc(100%-8px)] left-4 rounded-xl border border-[#e3e8e6] bg-white p-1.5 shadow-lg">
-          <Link href="/dashboard" onClick={() => setOpen(false)} className={ITEM}><LayoutDashboard className="size-5" aria-hidden /> Open dashboard</Link>
-          <button type="button" onClick={signOut} className={ITEM}><LogOut className="size-5" aria-hidden /> Sign out</button>
+        <div id="account-menu" className="account-pop">
+          <div className="account-hero">
+            <div className="min-w-0 flex-1">
+              <p className="account-hero-title"><LayoutDashboard className="size-5 shrink-0" aria-hidden /> Dashboard</p>
+              <p className="account-hero-text">Access your admin workspace, leads, appointments and automations.</p>
+            </div>
+            <Monitor />
+          </div>
+          <div className="account-actions">
+            <Link href="/dashboard" onClick={() => setOpen(false)} className="account-open">
+              <LayoutDashboard className="size-5" aria-hidden /> Open Dashboard <ArrowRight className="ml-auto size-5" aria-hidden />
+            </Link>
+            <button type="button" onClick={signOut} className="account-signout"><LogOut className="size-5" aria-hidden /> Sign out</button>
+          </div>
         </div>
       )}
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="account-menu" className={STRIP}>

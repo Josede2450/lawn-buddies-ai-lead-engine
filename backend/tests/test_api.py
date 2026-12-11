@@ -274,7 +274,7 @@ def test_chat_says_when_the_new_location_is_out_of_area(client, fake_llm, db):
     fake_llm.responses["ChatTurnOutput"] = {"reply": "How often would you like it?", "captured": {
         "requested_service": "hedge trimming", "city": "Boston", "state": "MA"}}
     t = client.post(f"/api/public/chat/{sid}/message", json={"message": "I need hedge trimming in Boston MA"}).json()
-    assert "outside our current service area" in t["reply"]["content"]
+    assert "only operating in New Jersey" in t["reply"]["content"]
 
 
 def test_chat_question_about_unsupported_service_does_not_auto_decline(client, fake_llm, db):
@@ -392,3 +392,12 @@ def test_outbound_templated_descriptions_are_not_duplicates(db):
     c = create_outbound(db, source="directory_demo", record={"business_name": "Ivy Gate Plaza", "category": "shopping_center", "description": desc})
     c.zip_code = "08723"
     assert find_duplicate(db, c)[0].id == a.id
+
+
+def test_chat_reads_a_zip_reply_and_refuses_one_outside_new_jersey(client, fake_llm, db):
+    sid = client.post("/api/public/chat/start").json()["session_id"]
+    fake_llm.responses["ChatTurnOutput"] = {"reply": "Great, what is your name?", "captured": {}}
+    t = client.post(f"/api/public/chat/{sid}/message", json={"message": "10001"}).json()
+    assert "only operating in New Jersey" in t["reply"]["content"]
+    t = client.post(f"/api/public/chat/{sid}/message", json={"message": "07030"}).json()
+    assert t["reply"]["content"] == "Great, what is your name?"

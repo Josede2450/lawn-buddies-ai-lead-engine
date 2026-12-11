@@ -24,7 +24,7 @@ export function Panel({ title, description, actions, children, className, bodyCl
     <section className={cn("staff-panel min-w-0 rounded-xl border bg-card", className)}>
       {(title || actions) && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-3.5">
-          {Icon && <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#eff8e4] text-[#388020]"><Icon className="size-5" aria-hidden /></span>}
+          {Icon && <span className="staff-icon grid size-10 shrink-0 place-items-center rounded-xl"><Icon className="size-5" aria-hidden /></span>}
           <div className="min-w-0 flex-1">
             {title && <h2 className="text-sm font-semibold text-foreground">{title}</h2>}
             {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
@@ -41,15 +41,15 @@ export function Stat({ label: l, value, hint, tone = "default", icon }: {
   label: string; value: ReactNode; hint?: ReactNode; tone?: "default" | "hot" | "warm" | "cold" | "alert" | "muted"; icon?: LucideIcon;
 }) {
   const [ToneIcon, color] = ({
-    default: [UsersRound, "bg-[#e9f6d6] text-[#478119]"], hot: [Flame, "bg-red-50 text-red-600"],
+    default: [UsersRound, "bg-[#e6f6dc] text-[#2f7d14]"], hot: [Flame, "bg-red-50 text-red-600"],
     warm: [Layers, "bg-amber-50 text-amber-600"], cold: [Snowflake, "bg-blue-50 text-blue-600"],
     alert: [Search, "bg-yellow-50 text-yellow-700"], muted: [Ban, "bg-stone-100 text-stone-600"],
   } as const)[tone];
   const Icon = icon ?? ToneIcon;
   return (
-    <div className="staff-stat flex min-w-0 flex-wrap items-center gap-3 border bg-card p-4">
+    <div className="staff-stat flex min-w-0 flex-wrap content-between items-center gap-3 border bg-card p-4">
       <span className={cn("grid size-10 shrink-0 place-items-center rounded-2xl", color)}><Icon className="size-5" aria-hidden /></span>
-      <div className="min-w-0"><div className="tabular text-2xl leading-tight font-bold">{value}</div>
+      <div className="min-w-0 flex-1 basis-16"><div className="tabular text-2xl leading-tight font-bold">{value}</div>
         <div className="text-sm text-muted-foreground">{l}</div></div>
       {hint && <div className="w-full text-xs text-muted-foreground">{hint}</div>}
     </div>

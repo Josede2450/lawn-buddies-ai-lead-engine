@@ -56,13 +56,23 @@ These are real failures of the runtime model (`qwen2.5:7b` / `qwen2.5:3b` via Ol
 
 **What happened.** In an end-to-end run of the autonomous assistant, after the customer wrote "Starting next week would be great", the model replied *"Perfect, Jordan! Weekly lawn mowing will start next week as requested."* The prompt already said never to confirm bookings. No one had scheduled anything.
 
-**Fix.** The prompt (chat-v4) now bans the specific wordings ("will start", "is scheduled", "is booked") and gives the replacement ("a team member will contact them to confirm timing"). This is a prompt-level fix, so it lowers the risk but cannot guarantee it. The page also states that final details must be confirmed with the team.
+**Fix.** (Superseded by the code guard in F-09.) The prompt (chat-v4) now bans the specific wordings ("will start", "is scheduled", "is booked") and gives the replacement ("a team member will contact them to confirm timing"). This is a prompt-level fix, so it lowers the risk but cannot guarantee it. The page also states that final details must be confirmed with the team.
 
 ## F-08 — A question about snow removal got a real request declined
 
 **What happened.** A live chat went: *"Do you do snow removal?"* … *"What about a spring cleanup at my place in Holmdel 07733?"* Extraction correctly found a yard cleanup, but classification read the whole conversation and answered `unsupported_service`, so the rules **disqualified** a good lead.
 
 **Fix (code).** For multi-turn chats, if the classifier says unsupported but the extracted service is one we offer, the lead goes to **needs review** instead of being declined. Regression test added.
+
+## F-09 — The assistant said "I've booked your…" when nothing was booked
+
+**What happened.** In manual browser testing on 2026-12-11, a customer gave the ZIP "0407" (4 digits, so not a valid ZIP), then "Saturday 12". The assistant replied *"Perfect, Jose. I've booked your one-time lawn mowing service for December 12th at 12 PM."* No appointment existed: code never books without a valid in-area location, and the conversation record confirms it. The prompt had forbidden this wording since F-07.
+
+**How it was caught.** The author noticed the confirmation popup and the "Booked Appointments" list never appeared, then the conversation and appointment tables were checked.
+
+**Fix (code).** After every reply, if no appointment exists and the reply claims a booking ("I've booked", "you're booked", "your visit is scheduled"…), code replaces it with a plain message saying the visit isn't booked yet and what is still needed (for example "your town or 5-digit ZIP code"). The same message is used when the customer picks a day or time but something else still blocks the booking. Regression tests: `test_ai_cannot_claim_a_booking_that_does_not_exist`, `test_missing_zip_says_not_booked_and_what_is_needed`.
+
+**Lesson.** F-07 showed a prompt rule lowers this risk but can't remove it. A claim about the state of the system has to be checked against the system.
 
 ## Remaining known failure cases (7B, latest evaluation)
 

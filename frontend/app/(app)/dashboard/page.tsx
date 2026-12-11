@@ -1,31 +1,72 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Activity, ArrowRight, CalendarCheck2, ChartNoAxesColumnIncreasing, CheckCircle2, Layers, Plus, RefreshCw, Target, Trophy } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { EmptyState, ErrorState, Loading, PageHeader, Panel, PriorityBadge, ScoreMeter, Stat } from "@/components/app/bits";
+import { useState, type ReactNode } from "react";
+import {
+  Activity, ArrowRight, Bot, CalendarCheck2, ChartNoAxesColumnIncreasing, CheckCircle2, ChevronRight, CircleAlert,
+  CircleCheck, Database, Download, Flame, Layers, Settings, ShieldCheck, UsersRound, type LucideIcon,
+} from "lucide-react";
+import { ErrorState, Loading, PageHeader, Panel, PriorityBadge } from "@/components/app/bits";
 import { HBarChart, TrendChart } from "@/components/app/charts";
 import { useApi } from "@/hooks/use-api";
 import { label, location, relative } from "@/lib/format";
-import type { AppointmentList, Dashboard } from "@/lib/types";
+import type { AppointmentList, Dashboard, LeadSummary, Paged } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-function UpcomingAppointments() {
-  const { data } = useApi<AppointmentList>("/api/appointments", { pollMs: 10000 });
-  const next = data?.items.filter((a) => a.status === "booked" && a.starts_at >= data.now) ?? [];
+type AiStatus = {
+  ollama: { reachable: boolean };
+  agents: { success: number; failed: number }[];
+  queue: { worker_enabled: boolean };
+};
+type Recent = LeadSummary & { created_at: string };
+
+/** A tiny trend line drawn from real daily counts. */
+function Sparkline({ values }: { values: number[] }) {
+  const max = Math.max(1, ...values);
+  const points = values.map((v, i) => `${(i / Math.max(1, values.length - 1)) * 100},${28 - (v / max) * 26}`).join(" ");
   return (
-    <Panel icon={CalendarCheck2} title={`Booked appointments${data ? ` (${next.length} upcoming)` : ""}`} bodyClassName="p-0"
-           actions={<Link href="/appointments" className="text-xs font-medium text-primary hover:underline">All appointments</Link>}>
-      {next.length === 0 ? (
-        <p className="p-5 text-xs text-muted-foreground">{data ? "No upcoming appointments." : "Loading…"}</p>
-      ) : (
+    <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-8 w-24 shrink-0 text-[#3fa815]" aria-hidden>
+      <polygon points={`0,30 ${points} 100,30`} fill="currentColor" opacity="0.12" />
+      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function Kpi({ href, icon: Icon, tint, value, name, note, spark }: {
+  href: string; icon: LucideIcon; tint: string; value: ReactNode; name: string; note: string; spark?: number[];
+}) {
+  return (
+    <li>
+      <Link href={href} className="staff-stat flex h-full items-center gap-4 border p-5">
+        <span className={cn("grid size-14 shrink-0 place-items-center rounded-2xl", tint)}><Icon className="size-7" aria-hidden /></span>
+        <span className="min-w-0 flex-1">
+          <span className="tabular block text-3xl leading-tight font-extrabold">{value}</span>
+          <span className="block text-sm font-medium">{name}</span>
+          <span className="mt-0.5 block text-xs text-muted-foreground">{note}</span>
+        </span>
+        {spark && <span className="self-end max-sm:hidden"><Sparkline values={spark} /></span>}
+      </Link>
+    </li>
+  );
+}
+
+function RecentLeads() {
+  const { data } = useApi<Paged<Recent>>("/api/leads?page_size=5", { pollMs: 10000 });
+  return (
+    <Panel icon={UsersRound} title="Recent Leads" description="Latest leads captured" bodyClassName="p-0"
+           actions={<Link href="/leads" className="staff-more">View all leads <ArrowRight aria-hidden /></Link>}>
+      {!data?.items.length ? <p className="p-5 text-sm text-muted-foreground">{data ? "No leads yet." : "Loading…"}</p> : (
         <ul className="divide-y">
-          {next.slice(0, 5).map((a) => (
-            <li key={a.id}>
-              <Link href={a.lead_id ? `/leads/${a.lead_id}` : "/appointments"} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 transition-colors hover:bg-muted/60">
-                <span className="tabular rounded-lg bg-[#edf7e4] px-3 py-1 text-sm font-semibold text-primary">{a.when}</span>
-                <span className="min-w-0 flex-1 basis-40 truncate text-sm">{a.customer_name} · {a.service}</span>
-                <span className="truncate text-xs text-muted-foreground">{a.location}</span>
+          {data.items.map((l) => (
+            <li key={l.id}>
+              <Link href={`/leads/${l.id}`} className="staff-row flex items-center gap-3 px-5 py-2.5">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{l.display_name ?? `Lead #${l.id}`}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{label(l.service_category)} · {location(l)}</span>
+                </span>
+                <PriorityBadge priority={l.priority} />
+                <span className="w-16 shrink-0 text-right text-xs text-muted-foreground">{relative(l.created_at)}</span>
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </Link>
             </li>
           ))}
@@ -35,116 +76,131 @@ function UpcomingAppointments() {
   );
 }
 
+function AutomationHealth({ status }: { status: AiStatus | null }) {
+  const ai = !!status?.ollama.reachable && !!status.queue.worker_enabled;
+  const rows: [string, boolean][] = [
+    ["Lead capture", true], ["AI reading and sorting", ai], ["Lead scoring", true], ["Follow-up drafts", ai], ["Appointment booking", true],
+  ];
+  return (
+    <Panel icon={Activity} title="Automation Health" description="Status of each automated step" bodyClassName="p-0">
+      {!status ? <p className="p-5 text-sm text-muted-foreground">Checking…</p> : (
+        <ul className="divide-y">
+          {rows.map(([name, ok]) => (
+            <li key={name} className="flex items-center gap-3 px-5 py-2.5 text-sm">
+              {ok ? <CircleCheck className="size-5 shrink-0 text-primary" aria-hidden /> : <CircleAlert className="size-5 shrink-0 text-amber-600" aria-hidden />}
+              <span className="flex-1">{name}</span>
+              <span className={cn("rounded-md px-2.5 py-0.5 text-xs font-semibold", ok ? "bg-primary/10 text-primary" : "bg-amber-100 text-amber-800")}>{ok ? "Running" : "Paused"}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+const TOOLS = [
+  { href: "/settings", icon: Settings, title: "Business Settings", text: "Services, areas and scoring" },
+  { href: "/ai", icon: Bot, title: "AI Processing", text: "Agents and run history" },
+  { href: "/capture", icon: Database, title: "Data Import", text: "Add or import leads" },
+  { href: "/activity", icon: CheckCircle2, title: "Activity Logs", text: "See who did what" },
+];
+
 export default function DashboardPage() {
   const [trendDays, setTrendDays] = useState(14);
   const { data, error, loading, reload } = useApi<Dashboard>("/api/dashboard", {
     pollMs: (d) => ((d?.totals.in_queue ?? 0) > 0 ? 3000 : 15000),
   });
+  const appts = useApi<AppointmentList>("/api/appointments", { pollMs: 10000 });
+  const ai = useApi<AiStatus>("/api/ai/status", { pollMs: 10000 });
+
+  const days = data?.trend.slice(-trendDays) ?? [];
+  const booked = appts.data?.items.filter((a) => a.status !== "cancelled") ?? [];
+  const upcoming = appts.data ? booked.filter((a) => a.status === "booked" && a.starts_at >= appts.data!.now) : [];
+  const succeeded = ai.data?.agents.reduce((n, a) => n + a.success, 0) ?? 0;
+  const runs = succeeded + (ai.data?.agents.reduce((n, a) => n + a.failed, 0) ?? 0);
 
   return (
     <div className="fade-in">
-      <div className="dashboard-summary">
-        <PageHeader
-          title="Dashboard"
-          description="Live counts from the lead database. Inbound leads asked for service; outbound prospects were found in a synthetic directory and have not expressed interest."
-          actions={
-            <>
-              <select aria-label="Lead trend period" value={trendDays} onChange={e => setTrendDays(Number(e.target.value))}
-                      className="h-10 rounded-xl border bg-white px-3 text-sm">
-                <option value={7}>Trend · Last 7 days</option>
-                <option value={14}>Trend · Last 14 days</option>
-              </select>
-              <Button variant="outline" aria-label="Refresh dashboard" title="Refresh dashboard" onClick={() => reload()} className="size-10 rounded-xl bg-white">
-                <RefreshCw className="size-4" aria-hidden />
-              </Button>
-              <Link href="/capture" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#06263e] px-5 text-sm font-bold text-white hover:bg-[#123951]"><Plus className="size-4" aria-hidden /> New Lead</Link>
-            </>
-          }
-        />
-      </div>
+      <PageHeader
+        title="Operations Overview"
+        description="Live leads, appointments and automation health. All data is synthetic."
+        actions={
+          <>
+            <select aria-label="Lead trend period" value={trendDays} onChange={(e) => setTrendDays(Number(e.target.value))}
+                    className="h-11 rounded-xl border bg-card px-3 text-sm font-semibold">
+              <option value={7}>Last 7 days</option>
+              <option value={14}>Last 14 days</option>
+            </select>
+            <a href="/api/leads/export.csv" download className="staff-cta"><Download className="size-4" aria-hidden /> Export Report</a>
+          </>
+        }
+      />
       {error && <ErrorState message={error} onRetry={() => reload()} />}
       {loading && !data && <Loading />}
       {data && (
-        <div className="grid gap-6">
+        <div className="grid gap-5">
           {data.totals.in_queue > 0 && (
             <p className="rounded-lg border border-primary/20 bg-secondary px-4 py-2.5 text-sm text-secondary-foreground" role="status">
               The local AI is processing {data.totals.in_queue} lead{data.totals.in_queue === 1 ? "" : "s"}. Counts update automatically.
             </p>
           )}
 
-          <div className="dashboard-metrics grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
-            <Stat label="Total leads" value={data.totals.total} hint={`${data.totals.inbound} inbound · ${data.totals.outbound} outbound`} />
-            <Stat label="Hot leads" tone="hot" value={data.totals.hot} hint="Score ≥ 75" />
-            <Stat label="Warm leads" tone="warm" value={data.totals.warm} hint="Score 45–74" />
-            <Stat label="Cold leads" tone="cold" value={data.totals.cold} hint="Score < 45" />
-            <Stat label="Needs review" tone="alert" value={data.totals.needs_review} hint={`${data.totals.processing_failed} failed processing`} />
-            <Stat label="Excluded" tone="muted" value={data.totals.disqualified + data.totals.spam}
-                  hint={`${data.totals.disqualified} disqualified · ${data.totals.spam} spam`} />
+          <ul className="grid gap-4 sm:grid-cols-2 min-[87.5rem]:grid-cols-4">
+            <Kpi href="/leads" icon={UsersRound} tint="bg-[#e6f6dc] text-[#2f7d14]" value={data.totals.total} name="Total Leads"
+                 note={`${data.totals.inbound} inbound · ${data.totals.outbound} outbound`} spark={days.map((d) => d.inbound + d.outbound)} />
+            <Kpi href="/leads" icon={Flame} tint="bg-red-50 text-red-600" value={data.totals.hot} name="Hot Leads"
+                 note={`${data.totals.warm} warm · ${data.totals.cold} cold`} />
+            <Kpi href="/appointments" icon={CalendarCheck2} tint="bg-[#e6f6dc] text-[#2f7d14]" value={appts.data ? booked.length : "—"} name="Appointments"
+                 note={`${upcoming.length} upcoming`} spark={days.map((d) => booked.filter((a) => a.created_at.startsWith(d.date)).length)} />
+            <Kpi href="/ai" icon={CircleCheck} tint="bg-[#e6f6dc] text-[#2f7d14]" value={runs ? `${Math.round((succeeded / runs) * 100)}%` : "—"} name="AI Run Success"
+                 note={runs ? `${succeeded} of ${runs} AI runs finished` : "No AI runs yet"} />
+          </ul>
+
+          <div className="grid gap-5 xl:grid-cols-[1.25fr_1fr]">
+            <Panel icon={ChartNoAxesColumnIncreasing} title="Lead Trend" description={`Inbound leads vs. outbound prospects, last ${trendDays} days`}>
+              <TrendChart data={days} />
+            </Panel>
+            <RecentLeads />
           </div>
 
-          <div className="grid gap-4 xl:grid-cols-[1.07fr_1fr]">
-            <Panel icon={ChartNoAxesColumnIncreasing} title="Leads created per day" description={`Last ${trendDays} days · by lead type`}>
-              <TrendChart data={data.trend.slice(-trendDays)} />
+          <div className="grid gap-5 lg:grid-cols-2 min-[87.5rem]:grid-cols-3">
+            <AutomationHealth status={ai.data} />
+            <Panel icon={Layers} title="Leads by Service" description="Processed leads only">
+              <HBarChart data={data.by_service} title="Leads by service" />
             </Panel>
-            <UpcomingAppointments />
+            <Panel icon={ShieldCheck} title="System & Account" description="Admin tools and quick actions" className="lg:max-[87.5rem]:col-span-2">
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {TOOLS.map(({ href, icon: Icon, title, text }) => (
+                  <li key={href}>
+                    <Link href={href} className="staff-tool">
+                      <Icon className="size-6 shrink-0 text-primary" aria-hidden />
+                      <span className="min-w-0 flex-1"><strong>{title}</strong><span>{text}</span></span>
+                      <ChevronRight className="size-4 shrink-0 text-primary" aria-hidden />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
           </div>
-          {data.totals.total === 0 ? (
-            <EmptyState title="No leads yet" action={
-              <div className="flex gap-2">
-                <Link href="/capture" className={buttonVariants({ className: "pressable" })}>Capture a lead</Link>
-                <Link href="/finder" className={buttonVariants({ variant: "outline", className: "pressable" })}>Find prospects</Link>
-              </div>
-            }>
-              Submit a synthetic message, load the demo dataset, or import a business directory to see the pipeline work.
-            </EmptyState>
-          ) : (
-            <>
-              <div className="dashboard-details grid gap-4 md:grid-cols-2">
-                <Panel icon={Target} title="Leads by source"><HBarChart data={data.by_source} title="Leads by source" /></Panel>
-                <Panel icon={Layers} title="Leads by service" description="Processed leads only"><HBarChart data={data.by_service} title="Leads by service" /></Panel>
-                <Panel icon={Trophy} title="Top qualified inbound leads" description="Highest deterministic scores"
-                       actions={<Link href="/leads" className="text-xs font-medium text-primary hover:underline">All leads</Link>}
-                       bodyClassName="p-0">
-                  {data.top_leads.length === 0 ? (
-                    <p className="p-5 text-xs text-muted-foreground">No qualified inbound leads yet.</p>
-                  ) : (
-                    <ul className="divide-y">
-                      {data.top_leads.map((l) => (
-                        <li key={l.id}>
-                          <Link href={`/leads/${l.id}`} className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-muted/60">
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-medium">{l.display_name ?? `Lead #${l.id}`}</p>
-                              <p className="truncate text-xs text-muted-foreground">{label(l.service_category)} · {location(l)}</p>
-                            </div>
-                            <ScoreMeter score={l.lead_score} compact />
-                            <PriorityBadge priority={l.priority} />
-                            <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </Panel>
-                <Panel icon={Activity} title="Recent activity" bodyClassName="p-0"
-                       actions={<Link href="/activity" className="text-xs font-medium text-primary hover:underline">All activity</Link>}>
-                  <ul className="divide-y text-sm">
-                    {data.recent_activity.slice(0, 8).map((a) => (
-                      <li key={a.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
-                        <CheckCircle2 className="size-4 shrink-0 text-primary" aria-hidden />
-                        <span className="min-w-0 flex-1 truncate">
-                          {label(a.action)}
-                          {a.entity_type === "lead" && a.entity_id && (
-                            <Link href={`/leads/${a.entity_id}`} className="ml-1 text-primary hover:underline">#{a.entity_id}</Link>
-                          )}
-                        </span>
-                        <span className="shrink-0 text-xs text-muted-foreground">{relative(a.timestamp)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Panel>
-              </div>
-            </>
-          )}
+
+          <Panel icon={CalendarCheck2} title={`Booked appointments${appts.data ? ` (${upcoming.length} upcoming)` : ""}`} bodyClassName="p-0"
+                 actions={<Link href="/appointments" className="staff-more">All appointments <ArrowRight aria-hidden /></Link>}>
+            {upcoming.length === 0 ? <p className="p-5 text-sm text-muted-foreground">{appts.data ? "No upcoming appointments." : "Loading…"}</p> : (
+              <ul className="divide-y">
+                {upcoming.slice(0, 5).map((a) => (
+                  <li key={a.id}>
+                    <Link href={a.lead_id ? `/leads/${a.lead_id}` : "/appointments"} className="staff-row flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-2.5">
+                      <span className="tabular rounded-lg bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+                        {new Date(a.starts_at).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                      </span>
+                      <span className="min-w-0 flex-1 basis-40 truncate text-sm">{a.customer_name} · {a.service}</span>
+                      <span className="truncate text-xs text-muted-foreground">{a.location}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
         </div>
       )}
     </div>

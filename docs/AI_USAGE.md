@@ -37,11 +37,12 @@ There are two separate kinds of AI in this project, and this document keeps them
 | C-8 | A ZIP returned as the city by the 3B model passed grounding (the string is in the text). | Evaluation run #4, case EV-037. | City must contain letters. Regression test. |
 | C-9 | Several React components synchronized state in effects, and a table header was created during render. | ESLint (React Compiler rules) after the pages were written. | Refactored to derived state, keyed remounts and module-level components. Lint is now clean. |
 | C-10 | Pages overflowed horizontally at 390 px because grid items didn't shrink around wide tables. | Playwright responsive check (overflow measured per page). | `min-w-0` on panels and wrapping panel headers. All pages pass at 390/768/1440. |
+| C-11 | After adding a show-password button to the sign-in page, the E2E login helper's `getByLabel("Password")` matched two elements, so every staff E2E test failed. | Playwright responsive run (strict-mode violation). | Exact label match. All E2E tests pass again. |
 
 Runtime model failures (the product's AI getting things wrong) are in [AI_FAILURES.md](AI_FAILURES.md).
 
 ## B. AI inside the product: Ollama
 
-- **Runtime models:** `qwen2.5:7b` (default), `qwen2.5:3b` (fallback) and `nomic-embed-text` (embeddings), all served locally by Ollama 0.40.21. They are free open-weight models; no data leaves the machine.
+- **Runtime models:** `qwen2.5:7b` (default), `qwen2.5:3b` (fallback) and `nomic-embed-text` (embeddings), all served locally by Ollama 0.40.21. They are free open-weight models; no data leaves the machine. (The optional chat microphone is separate: it uses the browser's speech recognition, which Chrome runs on Google's servers.)
 - **No paid AI APIs**, no API keys, nothing that can generate charges.
 - Where the product uses AI vs plain code is listed in the README, and in detail in [AI_AGENTS.md](AI_AGENTS.md).

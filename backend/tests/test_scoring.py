@@ -129,5 +129,11 @@ def test_service_area_rules():
     assert check_service_area("Philadelphia", "PA", "19103", SERVICE_AREA).status == "out_of_area"
     assert check_service_area("Middletown", "NY", None, SERVICE_AREA).status == "out_of_area"
     assert check_service_area(None, None, None, SERVICE_AREA).status == "unknown"
+    for nj_zip in ["07001", "07030", "07102", "08002", "08608", "08989"]:  # anywhere in New Jersey
+        assert check_service_area(None, None, nj_zip, SERVICE_AREA).status == "in_area", nj_zip
+    for other in ["10001", "19103", "06901", "90210", "07000", "08990"]:
+        result = check_service_area(None, None, other, SERVICE_AREA)
+        assert result.status == "out_of_area" and "only operate in New Jersey" in result.explanation, other
+    assert check_service_area("Springfield", None, None, SERVICE_AREA).status == "unknown"  # ask for the ZIP
     assert check_service_area("Holmdel", "NJ", "08753", SERVICE_AREA).status == "conflict"
     assert check_service_area("Aberdeen", "NJ", "07747", SERVICE_AREA).status == "in_area"  # shared ZIP

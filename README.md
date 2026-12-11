@@ -3,6 +3,8 @@
 A working prototype that **captures and finds leads for a local lawn care business, reads them with a local AI model, sorts them with transparent rules, and stores them securely.** It runs entirely on one computer and costs nothing: the AI is a free open-weight model served by [Ollama](https://ollama.com), and all data is clearly labeled synthetic.
 
 > **Prototype notice.** All customers, businesses, service areas, prices and policies are invented for the demo. No real person's data was collected, scraped or stored. No real email, SMS or social message is ever sent. SMS, email and social channels are **simulated** input forms, not integrations.
+>
+> **One exception to "runs on one computer":** the optional microphone button in the chat uses the browser's built-in speech recognition, which Chrome processes on Google's servers. Typing works without it, and nothing else leaves the machine.
 
 ---
 
@@ -15,13 +17,13 @@ The app does that first pass automatically and shows its work:
 | Workflow | What happens |
 |---|---|
 | **AI assistant (home page)** | Customers chat with the AI without signing in. It answers from the company knowledge base on its own and asks for what's missing. As soon as a conversation contains a service need or a contact detail, a lead is **created automatically**, then updated and re-scored as the customer adds details. No one has to approve or submit anything; "Contact a specialist" is optional. |
-| **Appointment booking** | Once the service, an in-area location, a name and a contact are known, the assistant asks for a day and time, offers free slots, books the visit and shows an animated confirmation. Staff see it on the **Appointments** page and the dashboard. Day/time reading, office hours and double-booking checks are plain code. Demo only: nothing goes to a real calendar and no message is sent. |
+| **Appointment booking** | Once the service, a New Jersey location, a name and a contact are known, the assistant asks for a day and time, offers free slots, books the visit and shows an animated confirmation. Staff see it on the **Appointments** page and the dashboard. Day/time reading, office hours and double-booking checks are plain code. Demo only: nothing goes to a real calendar and no message is sent. |
 | **Other inbound capture** | Web contact form API, free-text message box with simulated SMS / email / social channels, and CSV/JSON import. Every submission is **saved first**, then processed by a background worker. |
 | **Outbound discovery** | Analyzes a *synthetic* local business directory (or your CSV/JSON) and judges which businesses could benefit from lawn care. It never claims a business wants to buy. |
 | **Reading (AI)** | The local model extracts structured facts (service, location, contact, frequency, budget…), classifies intent, and drafts a follow-up. |
 | **Checking (code)** | Every AI fact must appear in the customer's own words, or it is removed and logged. Contact details are also matched by regex. |
 | **Deciding (code)** | Deterministic scoring (0–100), Hot / Warm / Cold priority, qualification status, service-area check, duplicate detection and the next action are all plain code with versioned rules. |
-| **Managing** | Dashboard, searchable lead table, a lead detail page that separates *customer facts*, *AI interpretation* and *deterministic decision*, manual corrections, pipeline status, CSV export, audit log. |
+| **Managing** | Operations overview, searchable lead table, a lead detail page that separates *customer facts*, *AI interpretation* and *deterministic decision*, manual corrections, pipeline status, CSV export, audit log. |
 
 **Why this design:** an LLM is good at reading messy language and bad at being consistent, exact or accountable. So the model only reads and writes text. Anything that affects money or priority (scores, service area, statuses) is code that a business owner can read and change in Settings. That keeps the system explainable ("why is this lead Hot?" has an exact answer), testable, and robust to prompt injection. The model *can* be tricked into a wrong label (the evaluation shows it happening), but it has no way to change a score, a status or any data.
 
@@ -82,7 +84,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 cd ../frontend && npm ci && npm run dev                 # http://127.0.0.1:3000
 
 # Tests
-cd backend && pytest                                    # fast suite, AI mocked (85 tests)
+cd backend && pytest                                    # fast suite, AI mocked (91 tests)
 pytest tests/live -m live                               # real Ollama model (12 tests)
 python -m scripts.manage evaluate                       # labeled evaluation, writes reports/
 cd ../frontend && npx playwright test                   # E2E against the running stack (uses installed Chrome)
@@ -98,7 +100,7 @@ Regenerating the synthetic data (fixed seed 42): `python scripts/generate_synthe
 | Plain code (deterministic, tested) | Local AI (Ollama, `qwen2.5:7b`) |
 |---|---|
 | Lead score, priority, qualification status | Reading free text into structured fields |
-| Service-area check (exact town ↔ ZIP table; unknown ≠ out of area) | Classifying intent (quote request, existing customer, spam…) |
+| Service-area check: any New Jersey ZIP (07001–08989) is served; other states are told we only operate in New Jersey; unknown ≠ out of area | Classifying intent (quote request, existing customer, spam…) |
 | Next-action choice | Writing the follow-up draft (human sends it, or not) |
 | Grounding: removing AI facts not present in the source text | Assistant replies, grounded in retrieved company docs |
 | Regex extraction of email / phone; when a chat becomes a lead; reading the visit day/time and booking it | Judging a directory business's lawn-care fit |
@@ -110,11 +112,14 @@ The model's output must match a strict JSON schema (`extra="forbid"`). Invalid o
 
 ## 4. What I would do next with more time
 
-1. **Real channels** behind explicit consent: Twilio/email webhooks feeding the same intake endpoint (simulated today).
-2. **Human-labeled evaluation set.** The current 57 labeled cases were authored with the AI coding assistant and still need independent human review. Then grow it with real (consented, anonymized) messages, and track metrics per release.
-3. **Better small-model behavior:** few-shot examples for the weakest classes (commercial vs. residential, mixed supported + unsupported requests), and a "needs human" route when classifier confidence is low.
-4. **Production hardening:** PostgreSQL with encryption at rest, a persistent job queue (e.g. RQ/Redis) instead of the in-process worker, Redis-backed rate limits, SSO, HTTPS, and field-level encryption for contact data.
-5. **CRM sync** (e.g. Jobber / HubSpot) and calendar booking for the "schedule an estimate" action.
+I compared the prototype with what a mature AI lead system for a home-services business does. The full comparison, marked Have / Partial / Missing, is in [docs/NEXT_STEPS.md](docs/NEXT_STEPS.md). In order:
+
+1. **Real channels and instant staff alerts.** SMS and a website widget feeding the existing intake API (simulated today), plus a text to the team when a hot lead arrives. Speed to lead wins lawn-care jobs.
+2. **Calendar sync and confirmation texts.** Booked visits go on the real crew calendar, with a confirmation and a reminder. Today the confirmation is on screen only.
+3. **Better intent accuracy, measured honestly.** Intent is 71% strict on 42 cases. Next: have a person review the labels, which were written with the AI assistant, add consented real messages, run the evaluation on every change, and send low-confidence cases to a person.
+4. **Live takeover.** Staff reply inside a flagged chat. Today "Contact a specialist" only flags it.
+5. **Learning from outcomes.** Record won and lost jobs and tune the score weights from them.
+6. **CRM sync and production hardening.** Jobber or HubSpot sync, PostgreSQL with encryption at rest, a persistent job queue, SSO and HTTPS.
 
 ---
 
@@ -127,11 +132,13 @@ The model's output must match a strict JSON schema (`extra="forbid"`). Invalid o
 
 **The model was guessing because it never saw the schema.** In the first live test, *"Weekly mowing please, Paramus."* came back as service **"mulching"**, with no city. The code had passed the JSON schema to Ollama's `format` option, assuming the model "knew" the fields. In fact `format` only constrains decoding: the model sees the shape, not the meaning, so it filled valid-looking JSON with guesses. It was caught two ways: by manually inspecting the first live run, and by the grounding check, which logged *evidence quote "mulching" not found in source text*. The fix was to put a field guide generated from the schema into every system prompt, and add live tests that would fail if it regressed. Full write-up with evidence: [docs/AI_FAILURES.md](docs/AI_FAILURES.md) (F-01, plus the coding-assistant mistakes caught later by evaluation and browser testing).
 
+A later one I caught myself while testing the chat: the assistant replied *"I've booked your lawn mowing service for December 12th"* when nothing was booked, because the ZIP I typed had only 4 digits. A prompt rule already forbade this. The fix was in code: only code can book, and any booking claim with no real appointment behind it is replaced with what is still missing (F-09).
+
 ---
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [AI agents](docs/AI_AGENTS.md) · [AI usage](docs/AI_USAGE.md) · [AI failures](docs/AI_FAILURES.md) · [Security](docs/SECURITY.md) · [Evaluation](docs/EVALUATION.md) · [Test results](docs/TEST_RESULTS.md) · [Demo guide](docs/DEMO_GUIDE.md) · [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md)
+[Architecture](docs/ARCHITECTURE.md) · [AI agents](docs/AI_AGENTS.md) · [AI usage](docs/AI_USAGE.md) · [AI failures](docs/AI_FAILURES.md) · [Security](docs/SECURITY.md) · [Evaluation](docs/EVALUATION.md) · [Test results](docs/TEST_RESULTS.md) · [Demo guide](docs/DEMO_GUIDE.md) · [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md) · [Next steps](docs/NEXT_STEPS.md)
 
 ## Project layout
 

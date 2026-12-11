@@ -59,5 +59,6 @@ Grounding of all fact fields against the source text, regex contact extraction, 
 - A chat transcript can be read by anyone holding its random session id (192 bits). The browser keeps that id in `localStorage` for "Recent chats", so someone else using the same browser profile can reopen it. A production version should add expiry and a "clear history" control.
 - Bookings are not verified: anyone can book a slot with made-up details (limited only by rate limits). A real deployment would confirm the phone or email before holding a slot.
 - The public chat and contact endpoints are unauthenticated by design. Abuse protection is limited to rate limits, the honeypot and size limits (no CAPTCHA).
+- The optional **microphone** button in the chat uses the browser's Web Speech API. In Chrome the audio is sent to Google for transcription, so it is not local. Typing needs no microphone. A local alternative would be Whisper running on the same machine.
 - HTTPS is not configured (localhost only). Set `COOKIE_SECURE=true` behind TLS.
 - The single in-process worker means a hard kill can interrupt a lead mid-processing. It is re-queued on restart, never silently lost.

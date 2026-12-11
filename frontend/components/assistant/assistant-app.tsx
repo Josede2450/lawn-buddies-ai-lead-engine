@@ -159,7 +159,7 @@ export function AssistantApp({ children }: { children: ReactNode }) {
   }
 
   const sidebar = staff
-    ? session?.user && <StaffSidebar user={session.user} onSignedOut={signedOut} onNavigate={() => setDrawer(false)} />
+    ? session?.user && <StaffSidebar onNavigate={() => setDrawer(false)} />
     : <Sidebar recent={recent} current={a.sessionId} busy={busy} appointments={appointments}
                            user={session?.user ?? null} onSignedOut={signedOut}
                            onNew={() => startNew()} onMenu={setMenu} onOpen={openChat}
@@ -186,7 +186,7 @@ export function AssistantApp({ children }: { children: ReactNode }) {
         </div>
       )}
 
-      {staff ? <AppShell user={session?.user ?? null} loading={checkingSession} error={sessionError} onMenu={() => setDrawer(true)}>{children}</AppShell> : <>
+      {staff ? <AppShell user={session?.user ?? null} loading={checkingSession} error={sessionError} onMenu={() => setDrawer(true)} onSignedOut={signedOut}>{children}</AppShell> : <>
       <header className="col-start-1 row-start-1 flex items-center gap-2 border-b border-[#e8e7e2] bg-[#faf9f7] px-3 sm:gap-4 sm:px-6 lg:col-start-2 lg:px-8">
         <button type="button" onClick={() => setDrawer(true)} aria-label="Open menu" aria-describedby={appointments.length ? "menu-alert" : undefined} className="relative grid size-11 place-items-center rounded-full text-slate-700 hover:bg-slate-100 lg:hidden">
           <Menu className="size-6" />

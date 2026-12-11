@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { AccountCard } from "./account-card";
 
 const EMPTY_TEXT = "px-3 py-2 text-sm leading-relaxed text-[#d0ddd5]";
-const ROW = "flex min-h-11 w-full min-w-0 items-center gap-3 rounded-xl px-3 text-left text-[15px] transition-colors hover:bg-[#244d3c] disabled:opacity-60";
+const ROW = "side-row flex min-h-11 w-full min-w-0 items-center gap-3 rounded-xl px-3 text-left text-[15px] disabled:opacity-60";
 
 export function Sidebar({ recent, current, busy, appointments, onNew, onOpen, onMenu, user, onSignedOut, humanRequested, onHuman }: {
   recent: RecentChat[]; current: string | null; busy: boolean; appointments: MyAppointment[];
@@ -29,7 +29,7 @@ export function Sidebar({ recent, current, busy, appointments, onNew, onOpen, on
         </span>
       </Link>
       <button type="button" aria-haspopup="dialog" onClick={() => onMenu("new")} disabled={busy}
-              className="relative flex min-h-13 w-full shrink-0 items-center gap-3 rounded-xl bg-[#b9da45] px-4 text-left font-bold text-[#142b17] hover:bg-[#cae971] disabled:opacity-60">
+              className="new-chat relative flex min-h-13 w-full shrink-0 items-center gap-3 rounded-xl bg-[#b9da45] px-4 text-left font-bold text-[#142b17] disabled:opacity-60">
         <MessageCircle className="size-5" aria-hidden /> New Chat <Plus className="ml-auto size-5" aria-hidden />
       </button>
 

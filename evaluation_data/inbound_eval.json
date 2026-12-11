@@ -503,15 +503,15 @@
     },
     {
       "id": "EV-021",
-      "message": "We need weekly mowing at our office in Hoboken, New Jersey 07030.",
+      "message": "We need weekly mowing at our office in Brooklyn, New York 11201.",
       "expected": {
         "classification": "commercial_opportunity",
         "fields": {
           "service_category": "lawn_mowing",
           "frequency": "weekly",
-          "city": "Hoboken",
-          "state": "NJ",
-          "zip_code": "07030",
+          "city": "Brooklyn",
+          "state": "NY",
+          "zip_code": "11201",
           "customer_name": null,
           "email": null,
           "phone": null,
