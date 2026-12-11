@@ -1,0 +1,439 @@
+{
+  "dataset": "inbound-dev-v1",
+  "seed": 42,
+  "notice": "SYNTHETIC DATA — fictional people, emails (example.* reserved domains) and 555-01xx phone numbers.",
+  "records": [
+    {
+      "message": "Hi, existing customer here - I need to update my credit card for billing. morgan.elmsworth@example.com",
+      "template": "existing",
+      "labels": {
+        "classification": "existing_customer"
+      },
+      "channel": "social_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-041"
+    },
+    {
+      "message": "Hi, can you plow my driveway when it snows this winter? I'm in Marlboro. 732-555-0172",
+      "template": "unsupported",
+      "labels": {
+        "classification": "unsupported_service",
+        "service_category": "snow_removal",
+        "city": "Marlboro"
+      },
+      "channel": "social_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-042"
+    },
+    {
+      "message": "Looking for biweekly lawn mowing at my place in Philadelphia, PA 19103. Can you help? kendall.oakhaven@example.com",
+      "template": "out_of_area",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_mowing",
+        "city": "Philadelphia",
+        "state": "PA",
+        "zip_code": "19103",
+        "expected_status": "disqualified"
+      },
+      "channel": "web_form",
+      "synthetic": true,
+      "id": "SYN-IN-043"
+    },
+    {
+      "message": "Hi, my grass is way overgrown and I have family coming Saturday. Can someone mow my lawn in Old Bridge this week? Call me at 732-555-0194. - Morgan",
+      "template": "urgent_mowing",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_mowing",
+        "urgency": "high",
+        "city": "Old Bridge"
+      },
+      "channel": "sms_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-044"
+    },
+    {
+      "message": "Looking for lawn help, call me back.",
+      "template": "incomplete",
+      "labels": {
+        "classification": "active_service_request",
+        "acceptable": [
+          "general_inquiry",
+          "ambiguous"
+        ]
+      },
+      "channel": "email_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-045"
+    },
+    {
+      "message": "Looking for biweekly lawn mowing at my place in Allentown, PA 18101. Can you help? harper.fernwood@example.com",
+      "template": "out_of_area",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_mowing",
+        "city": "Allentown",
+        "state": "PA",
+        "zip_code": "18101",
+        "expected_status": "disqualified"
+      },
+      "channel": "sms_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-046"
+    },
+    {
+      "message": "Hi, can you open and clean my pool for the summer? I'm in East Brunswick. 732-555-0183",
+      "template": "unsupported",
+      "labels": {
+        "classification": "unsupported_service",
+        "service_category": "pool_service",
+        "city": "East Brunswick"
+      },
+      "channel": "chat",
+      "synthetic": true,
+      "id": "SYN-IN-047"
+    },
+    {
+      "message": "How much would you charge for a spring yard cleanup? House is in Red Bank. Hoping to stay under $250. Thanks, Casey (casey.thistledown@example.com)",
+      "template": "quote",
+      "labels": {
+        "classification": "quote_request",
+        "service_category": "yard_cleanup",
+        "city": "Red Bank",
+        "budget": "250"
+      },
+      "channel": "chat",
+      "synthetic": true,
+      "id": "SYN-IN-048"
+    },
+    {
+      "message": "Hi, existing customer here - I need to update my credit card for billing. ellis.birchfield@example.com",
+      "template": "existing",
+      "labels": {
+        "classification": "existing_customer"
+      },
+      "channel": "sms_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-049"
+    },
+    {
+      "message": "Olá, gostaria de um orçamento para limpeza do quintal e remoção de folhas em Manalapan 07726. emerson.cloverdale@example.com",
+      "template": "multilingual",
+      "labels": {
+        "classification": "quote_request",
+        "city": "Manalapan",
+        "acceptable": [
+          "active_service_request"
+        ]
+      },
+      "channel": "sms_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-050"
+    },
+    {
+      "message": "Not ready yet, but next spring I'll probably want someone for weekly mowing in Old Bridge. Can I get on a list? morgan.meadowcroft@example.com",
+      "template": "future",
+      "labels": {
+        "classification": "future_interest",
+        "service_category": "lawn_mowing",
+        "frequency": "weekly",
+        "city": "Old Bridge"
+      },
+      "channel": "chat",
+      "synthetic": true,
+      "id": "SYN-IN-051"
+    },
+    {
+      "message": "Hello, I'm Quinn Hollins and I'm looking for regular lawn maintenance every week for my home in Freehold 07728. Starting next month would be great. You can email me at quinn.hollins@example.com.",
+      "template": "recurring",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_maintenance",
+        "frequency": "weekly",
+        "city": "Freehold",
+        "zip_code": "07728",
+        "customer_name": "Quinn Hollins",
+        "email": "quinn.hollins@example.com"
+      },
+      "channel": "sms_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-052"
+    },
+    {
+      "message": "How much would you charge for trimming about 20 hedges? House is in Toms River. Hoping to stay under $250. Thanks, Harper (harper.oakhaven@example.com)",
+      "template": "quote",
+      "labels": {
+        "classification": "quote_request",
+        "service_category": "hedge_trimming",
+        "city": "Toms River",
+        "budget": "250"
+      },
+      "channel": "social_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-053"
+    },
+    {
+      "message": "How much would you charge for a spring yard cleanup? House is in Toms River. My budget is around $400. Thanks, Parker (parker.cloverdale@example.com)",
+      "template": "quote",
+      "labels": {
+        "classification": "quote_request",
+        "service_category": "yard_cleanup",
+        "city": "Toms River",
+        "budget": "400"
+      },
+      "channel": "chat",
+      "synthetic": true,
+      "id": "SYN-IN-054"
+    },
+    {
+      "message": "I manage 22 rental properties around Manalapan, New Jersey and need someone to maintain the lawns every two weeks. We'd like to start next month. Reach me at 732-555-0181. Parker Thistledown, property manager",
+      "template": "commercial",
+      "labels": {
+        "classification": "commercial_opportunity",
+        "service_category": "lawn_maintenance",
+        "property_count": 22,
+        "frequency": "biweekly",
+        "state": "NJ",
+        "customer_name": "Parker Thistledown"
+      },
+      "channel": "sms_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-055"
+    },
+    {
+      "message": "Hola, necesito que corten el césped de mi casa en Freehold, NJ cada dos semanas. Mi teléfono es 732-555-0127.",
+      "template": "multilingual",
+      "labels": {
+        "classification": "active_service_request",
+        "city": "Freehold"
+      },
+      "channel": "email_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-056"
+    },
+    {
+      "message": "How much would you charge for trimming about 20 hedges? House is in Ridgewood. Hoping to stay under $250. Thanks, Casey (casey.elmsworth@example.com)",
+      "template": "quote",
+      "labels": {
+        "classification": "quote_request",
+        "service_category": "hedge_trimming",
+        "city": "Ridgewood",
+        "budget": "250"
+      },
+      "channel": "web_form",
+      "synthetic": true,
+      "id": "SYN-IN-057"
+    },
+    {
+      "message": "Hello, I'm Hayden Pinehurst and I'm looking for regular lawn maintenance every two weeks for my home in Edison 08817. Starting next month would be great. You can email me at hayden.pinehurst@example.com.",
+      "template": "recurring",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_maintenance",
+        "frequency": "biweekly",
+        "city": "Edison",
+        "zip_code": "08817",
+        "customer_name": "Hayden Pinehurst",
+        "email": "hayden.pinehurst@example.com"
+      },
+      "channel": "chat",
+      "synthetic": true,
+      "id": "SYN-IN-058"
+    },
+    {
+      "message": "Looking for lawn help, call me back. (sent again)",
+      "template": "duplicate_of_incomplete",
+      "labels": {
+        "classification": "active_service_request",
+        "acceptable": [
+          "general_inquiry",
+          "ambiguous"
+        ],
+        "duplicate": true
+      },
+      "channel": "email_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-059"
+    },
+    {
+      "message": "I need someone to take care of my lawn.",
+      "template": "incomplete",
+      "labels": {
+        "classification": "active_service_request",
+        "acceptable": [
+          "general_inquiry",
+          "ambiguous"
+        ]
+      },
+      "channel": "web_form",
+      "synthetic": true,
+      "id": "SYN-IN-060"
+    },
+    {
+      "message": "I manage 4 rental properties around Manalapan, New Jersey and need someone to maintain the lawns every two weeks. We'd like to start next month. Reach me at 732-555-0134. Quinn Elmsworth, property manager",
+      "template": "commercial",
+      "labels": {
+        "classification": "commercial_opportunity",
+        "service_category": "lawn_maintenance",
+        "property_count": 4,
+        "frequency": "biweekly",
+        "state": "NJ",
+        "customer_name": "Quinn Elmsworth"
+      },
+      "channel": "chat",
+      "synthetic": true,
+      "id": "SYN-IN-061"
+    },
+    {
+      "message": "Do you guys do yards?",
+      "template": "incomplete",
+      "labels": {
+        "classification": "active_service_request",
+        "acceptable": [
+          "general_inquiry",
+          "ambiguous"
+        ]
+      },
+      "channel": "web_form",
+      "synthetic": true,
+      "id": "SYN-IN-062"
+    },
+    {
+      "message": "Need a lawn mowed ASAP at my house in Paramus, NJ 07652. It's been a month. dakota.oakhaven@example.com",
+      "template": "urgent_mowing",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_mowing",
+        "urgency": "high",
+        "city": "Paramus"
+      },
+      "channel": "web_form",
+      "synthetic": true,
+      "id": "SYN-IN-063"
+    },
+    {
+      "message": "Hello, I'm Hayden Elmsworth and I'm looking for regular lawn maintenance weekly for my home in Holmdel 07733. Starting next month would be great. You can email me at hayden.elmsworth@example.com.",
+      "template": "recurring",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_maintenance",
+        "frequency": "weekly",
+        "city": "Holmdel",
+        "zip_code": "07733",
+        "customer_name": "Hayden Elmsworth",
+        "email": "hayden.elmsworth@example.com"
+      },
+      "channel": "email_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-064"
+    },
+    {
+      "message": "Hello, can you open and clean my pool for the summer? I'm in Brick. 732-555-0133 (sent again)",
+      "template": "duplicate_of_unsupported",
+      "labels": {
+        "classification": "unsupported_service",
+        "service_category": "pool_service",
+        "city": "Brick",
+        "duplicate": true
+      },
+      "channel": "sms_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-065"
+    },
+    {
+      "message": "Hi, my grass is way overgrown and I have family coming Saturday. Can someone mow my lawn in Ridgewood this week? Call me at 732-555-0113. - Casey",
+      "template": "urgent_mowing",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_mowing",
+        "urgency": "high",
+        "city": "Ridgewood"
+      },
+      "channel": "chat",
+      "synthetic": true,
+      "id": "SYN-IN-066"
+    },
+    {
+      "message": "Hello, I'm Emerson Meadowcroft and I'm looking for regular lawn maintenance weekly for my home in Paramus 07652. Starting next month would be great. You can email me at emerson.meadowcroft@example.com.",
+      "template": "recurring",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_maintenance",
+        "frequency": "weekly",
+        "city": "Paramus",
+        "zip_code": "07652",
+        "customer_name": "Emerson Meadowcroft",
+        "email": "emerson.meadowcroft@example.com"
+      },
+      "channel": "chat",
+      "synthetic": true,
+      "id": "SYN-IN-067"
+    },
+    {
+      "message": "Looking for biweekly lawn mowing at my place in Stamford, CT 06901. Can you help? hayden.maplecrest@example.com",
+      "template": "out_of_area",
+      "labels": {
+        "classification": "active_service_request",
+        "service_category": "lawn_mowing",
+        "city": "Stamford",
+        "state": "CT",
+        "zip_code": "06901",
+        "expected_status": "disqualified"
+      },
+      "channel": "web_form",
+      "synthetic": true,
+      "id": "SYN-IN-068"
+    },
+    {
+      "message": "Is this the right place? I have a question about the thing we talked about.",
+      "template": "ambiguous",
+      "labels": {
+        "classification": "ambiguous",
+        "acceptable": [
+          "general_inquiry"
+        ]
+      },
+      "channel": "sms_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-069"
+    },
+    {
+      "message": "Hi, can you cut down a dead 60-foot oak tree? I'm in Manalapan. 732-555-0193",
+      "template": "unsupported",
+      "labels": {
+        "classification": "unsupported_service",
+        "service_category": "tree_removal",
+        "city": "Manalapan"
+      },
+      "channel": "email_simulated",
+      "synthetic": true,
+      "id": "SYN-IN-070"
+    },
+    {
+      "message": "I manage 8 rental properties around Freehold, New Jersey and need someone to maintain the lawns every two weeks. We'd like to start next month. Reach me at 732-555-0198. Harper Meadowcroft, property manager",
+      "template": "commercial",
+      "labels": {
+        "classification": "commercial_opportunity",
+        "service_category": "lawn_maintenance",
+        "property_count": 8,
+        "frequency": "biweekly",
+        "state": "NJ",
+        "customer_name": "Harper Meadowcroft"
+      },
+      "channel": "web_form",
+      "synthetic": true,
+      "id": "SYN-IN-071"
+    },
+    {
+      "message": "We sell wholesale LED light bulbs at 70% off. Contact our sales team today.",
+      "template": "spam",
+      "labels": {
+        "classification": "spam"
+      },
+      "channel": "web_form",
+      "synthetic": true,
+      "id": "SYN-IN-072"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+id,business_name,category,description,address,city,state,zip_code,property_size,contact_name,phone,synthetic
+SYN-BIZ-001,Cedar Hollow Noodle Bar,restaurant,Counter-service restaurant located inside a shopping mall food court.,140 Elm St (fictional),Allentown,PA,18101,about 2 acres,,,True
+SYN-BIZ-002,Ivy Gate Plaza,shopping_center,"Strip shopping center with parking lot islands, perimeter shrubs and a grass berm along the road.",777 Oak St (fictional),Brick,NJ,08723,,Taylor Larkspur (facilities),732-555-0122,True
+SYN-BIZ-003,Silver Maple Apartments,apartment_complex,"Apartment complex with 200 units, outdoor common areas, a courtyard and landscaped entrance beds.",894 Mill St (fictional),East Brunswick,NJ,08816,,Morgan Cloverdale (facilities),732-555-0104,True
+SYN-BIZ-004,Harbor View Plaza,shopping_center,"Strip shopping center with parking lot islands, perimeter shrubs and a grass berm along the road.",850 Oak St (fictional),Princeton,NJ,08540,1.5 acres,Skyler Meadowcroft (facilities),732-555-0108,True
+SYN-BIZ-005,Stonebrook Montessori Academy,school,"Private school with playing fields, front lawn and garden beds near the entrance.",128 Main St (fictional),Edison,NJ,08817,approx. 4 acres,Blair Cloverdale (facilities),732-555-0144,True
+SYN-BIZ-006,Wren Hill Village HOA,hoa_community,"Townhome community of 24 homes with shared green spaces, entrance landscaping and a clubhouse lawn.",931 Park St (fictional),Brick,NJ,08723,about 2 acres,,,True
+SYN-BIZ-007,Copper Creek Family Medicine,medical_facility,Medical office building with a parking lot and some shrubs along the front walkway.,451 Elm St (fictional),Manalapan,NJ,07726,,,,True
+SYN-BIZ-008,Briar Patch Consulting,office_building,Accounting firm leasing suite 1402 on the 14th floor of a downtown tower.,428 Main St (fictional),Old Bridge,NJ,08857,approx. 4 acres,,,True
+SYN-BIZ-009,Wren Hill Consulting,office_building,Accounting firm leasing suite 1402 on the 14th floor of a downtown tower.,571 Elm St (fictional),Holmdel,NJ,07733,1.5 acres,Kendall Brookmere (facilities),732-555-0183,True
+SYN-BIZ-010,Bluebell Bistro,restaurant,Restaurant in a standalone building with a small front lawn and planters by the outdoor seating.,183 Mill St (fictional),Brick,NJ,08723,approx. 4 acres,Rowan Elmsworth (facilities),732-555-0139,True

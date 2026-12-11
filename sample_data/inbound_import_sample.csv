@@ -1,0 +1,10 @@
+id,message,customer_name,email,phone,city,zip_code,synthetic
+SYN-IN-041,"Hi, existing customer here - I need to update my credit card for billing. morgan.elmsworth@example.com",,,,,,true
+SYN-IN-042,"Hi, can you plow my driveway when it snows this winter? I'm in Marlboro. 732-555-0172",,,,,,true
+SYN-IN-043,"Looking for biweekly lawn mowing at my place in Philadelphia, PA 19103. Can you help? kendall.oakhaven@example.com",,,,,,true
+SYN-IN-044,"Hi, my grass is way overgrown and I have family coming Saturday. Can someone mow my lawn in Old Bridge this week? Call me at 732-555-0194. - Morgan",,,,,,true
+SYN-IN-045,"Looking for lawn help, call me back.",,,,,,true
+SYN-IN-046,"Looking for biweekly lawn mowing at my place in Allentown, PA 18101. Can you help? harper.fernwood@example.com",,,,,,true
+SYN-IN-047,"Hi, can you open and clean my pool for the summer? I'm in East Brunswick. 732-555-0183",,,,,,true
+SYN-IN-048,"How much would you charge for a spring yard cleanup? House is in Red Bank. Hoping to stay under $250. Thanks, Casey (casey.thistledown@example.com)",,,,,,true
+SYN-IN-CSV-X,"=HYPERLINK(""http://example.com"",""click"") formula injection test - please mow my lawn in Edison",,,,Edison,08817,true

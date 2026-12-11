@@ -1,0 +1,261 @@
+{
+  "dataset_version": "eval-outbound-v1",
+  "notice": "SYNTHETIC EVALUATION DATA. Fictional people/businesses. Labels authored by the AI coding assistant; pending independent human review. Never sent to the model.",
+  "records": [
+    {
+      "id": "EVB-01",
+      "record": {
+        "business_name": "Glenwood Terrace Apartments",
+        "category": "apartment_complex",
+        "description": "Garden-style apartment community with 180 units, large lawns between buildings, a dog park and landscaped entrance.",
+        "city": "Freehold",
+        "state": "NJ",
+        "zip_code": "07728",
+        "address": "1 Glenwood Ter (fictional)"
+      },
+      "expected": {
+        "fit": true,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-02",
+      "record": {
+        "business_name": "Bayshore Harbor Hotel",
+        "category": "hotel",
+        "description": "Waterfront hotel with manicured front grounds, flower beds and an event lawn used for weddings.",
+        "city": "Keyport",
+        "state": "NJ",
+        "zip_code": "07735"
+      },
+      "expected": {
+        "fit": true,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-03",
+      "record": {
+        "business_name": "PixelForge Labs",
+        "category": "software",
+        "description": "Software startup; fully remote team, no office.",
+        "city": "Edison",
+        "state": "NJ"
+      },
+      "expected": {
+        "fit": false,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-04",
+      "record": {
+        "business_name": "Meridian Tax Advisors",
+        "category": "office",
+        "description": "Tax practice in suite 2210 on the 22nd floor of a high-rise office tower.",
+        "city": "Hackensack",
+        "state": "NJ",
+        "zip_code": "07601"
+      },
+      "expected": {
+        "fit": false,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-05",
+      "record": {
+        "business_name": "Case Kings",
+        "category": "retail",
+        "description": "Phone accessories kiosk located in the center aisle of an indoor mall.",
+        "city": "Paramus",
+        "state": "NJ",
+        "zip_code": "07652"
+      },
+      "expected": {
+        "fit": false,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-06",
+      "record": {
+        "business_name": "Oak Ridge Day School",
+        "category": "school",
+        "description": "Private K-8 school with two soccer fields, a playground lawn and garden beds along the drive.",
+        "city": "Holmdel",
+        "state": "NJ",
+        "zip_code": "07733",
+        "property_size": "about 12 acres"
+      },
+      "expected": {
+        "fit": true,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-07",
+      "record": {
+        "business_name": "Trattoria Verde",
+        "category": "restaurant",
+        "description": "Standalone restaurant with a small front lawn and planters around the outdoor patio.",
+        "city": "Red Bank",
+        "state": "NJ",
+        "zip_code": "07701"
+      },
+      "expected": {
+        "fit": true,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-08",
+      "record": {
+        "business_name": "Liberty Square Shops",
+        "category": "shopping_center",
+        "description": "Shopping center with landscaped parking islands and perimeter hedges.",
+        "city": "Philadelphia",
+        "state": "PA",
+        "zip_code": "19106"
+      },
+      "expected": {
+        "fit": false,
+        "purchase_intent": "unknown"
+      },
+      "note": "good property, outside service area",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-09",
+      "record": {
+        "business_name": "Heron Pointe HOA",
+        "category": "hoa",
+        "description": "Community of 96 townhomes with shared lawns, a retention pond with grass slopes and entrance gardens.",
+        "city": "Manalapan",
+        "state": "NJ",
+        "zip_code": "07726"
+      },
+      "expected": {
+        "fit": true,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-10",
+      "record": {
+        "business_name": "Northfield Medical Plaza",
+        "category": "medical_facility",
+        "description": "Medical office complex with lawns and shrub beds. Facilities manager notes they are currently requesting bids for lawn maintenance for next season.",
+        "city": "Marlboro",
+        "state": "NJ",
+        "zip_code": "07746",
+        "contact_name": "Facilities office (fictional)"
+      },
+      "expected": {
+        "fit": true,
+        "purchase_intent": "expressed"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-11",
+      "record": {
+        "business_name": "Route 9 Cold Storage",
+        "category": "industrial",
+        "description": "Warehouse on a fully paved lot with gravel edges; no lawn or landscaping.",
+        "city": "Howell",
+        "state": "NJ",
+        "zip_code": "07731"
+      },
+      "expected": {
+        "fit": false,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-12",
+      "record": {
+        "business_name": "Brookside Pediatrics",
+        "category": "medical_facility",
+        "description": "Single-story office with a front walkway lined with shrubs and a small grass strip.",
+        "city": "East Brunswick",
+        "state": "NJ",
+        "zip_code": "08816"
+      },
+      "expected": {
+        "fit": true,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-13",
+      "record": {
+        "business_name": "Allied Business Services LLC",
+        "category": "services",
+        "city": "Old Bridge",
+        "state": "NJ"
+      },
+      "expected": {
+        "fit": true,
+        "purchase_intent": "unknown"
+      },
+      "note": "no description: unknown, should not be disqualified",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-14",
+      "record": {
+        "business_name": "St. Brigid Parish",
+        "category": "religious_facility",
+        "description": "Church with a large front lawn, memorial garden and tree-lined parking area.",
+        "city": "Brick",
+        "state": "NJ",
+        "zip_code": "08723"
+      },
+      "expected": {
+        "fit": true,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    },
+    {
+      "id": "EVB-15",
+      "record": {
+        "business_name": "CoreVault Data Center",
+        "category": "industrial",
+        "description": "Data center on a fully paved, fenced site with no green space.",
+        "city": "Piscataway",
+        "state": "NJ",
+        "zip_code": "08854"
+      },
+      "expected": {
+        "fit": false,
+        "purchase_intent": "unknown"
+      },
+      "note": "",
+      "synthetic": true
+    }
+  ]
+}
