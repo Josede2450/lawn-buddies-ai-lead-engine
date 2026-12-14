@@ -19,12 +19,13 @@ type DirRecord = { id: string; business_name: string; category: string; descript
 export default function FinderPage() {
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
+  const [sort, setSort] = useState("created_at");
   const [busy, setBusy] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [single, setSingle] = useState<Record<string, string>>({});
   const [lastId, setLastId] = useState<number | null>(null);
   const [showDir, setShowDir] = useState(false);
-  const prospects = useApi<Paged<LeadSummary>>(`/api/leads${qs({ lead_type: "outbound", status, priority, sort: "lead_score", order: "desc", page_size: 100 })}`, {
+  const prospects = useApi<Paged<LeadSummary>>(`/api/leads${qs({ lead_type: "outbound", status, priority, sort, order: "desc", page_size: 100 })}`, {
     pollMs: (d) => (d?.items.some((l) => l.processing_status === "queued" || l.processing_status === "processing") ? 2500 : null),
   });
   const dir = useApi<{ notice: string; records: DirRecord[] }>(showDir ? "/api/discovery/demo-directory" : null);
@@ -62,7 +63,7 @@ export default function FinderPage() {
         <Panel title="Demo directory" description="A new batch of 12 fictional businesses every run">
           <div className="grid gap-3">
             <Button className="pressable h-9 w-fit" disabled={!!busy}
-                    onClick={() => act("demo", async () => { const r = await post<{ created: number }>("/api/discovery/demo-directory/random?count=12"); toast.success(`${r.created} new businesses queued for the discovery agent`); })}>
+                    onClick={() => act("demo", async () => { setSort("created_at"); setStatus(""); setPriority(""); const r = await post<{ created: number }>("/api/discovery/demo-directory/random?count=12"); toast.success(`${r.created} new businesses queued for the discovery agent`); })}>
               {busy === "demo" ? <Loader2 className="size-4 animate-spin" /> : <Radar className="size-4" aria-hidden />} Run discovery on demo directory
             </Button>
             <button onClick={() => setShowDir(!showDir)} className="w-fit text-xs text-primary hover:underline">{showDir ? "Hide" : "Preview"} directory records</button>
@@ -116,9 +117,12 @@ export default function FinderPage() {
 
       <Panel className="mt-6" bodyClassName="p-0"
              title="Discovered prospects"
-             description={pending ? `Discovery agent working… ${pending} remaining` : "Sorted by suitability score. All analyzed prospects are saved; track them with the pipeline status on each prospect."}
+             description={pending ? `Discovery agent working… ${pending} remaining` : sort === "created_at" ? "Newest first. All analyzed prospects are saved; track them with the pipeline status on each prospect." : "Sorted by suitability score. All analyzed prospects are saved; track them with the pipeline status on each prospect."}
              actions={
                <div className="flex gap-2">
+                 <NativeSelect label="Sort" value={sort} onChange={setSort} className="h-8 text-xs">
+                   <option value="created_at">Newest first</option><option value="lead_score">Best fit first</option>
+                 </NativeSelect>
                  <NativeSelect label="Status" value={status} onChange={setStatus} className="h-8 text-xs">
                    <option value="">All</option><option value="qualified">Qualified</option><option value="needs_review">Needs review</option><option value="disqualified">Not a fit</option>
                  </NativeSelect>

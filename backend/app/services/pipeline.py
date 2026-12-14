@@ -319,6 +319,24 @@ def process_outbound(db: Session, lead: Lead, cfg: BusinessConfig, llm: LLMClien
         _followup(db, lead, d.missing_information, llm)
 
 
+def needs_followup(lead: Lead | None) -> bool:
+    return bool(lead and lead.processing_status == "processed" and not lead.followup_draft
+                and lead.recommended_action in actions.DRAFTABLE)
+
+
+def draft_followup(db: Session, lead_id: int, llm: LLMClient | None = None) -> None:
+    """Write the follow-up draft for an already scored lead (the worker runs this after scoring, at lower priority)."""
+    lead = db.get(Lead, lead_id)
+    if not needs_followup(lead):
+        return
+    try:
+        _followup(db, lead, list(lead.missing_info or []), llm or get_llm(get_config(db).model))
+        db.commit()
+    except Exception:  # a failed draft never changes the lead's score or status
+        db.rollback()
+        log.exception("Follow-up draft failed for lead %s", lead_id)
+
+
 # --------------------------------------------------------------- entrypoint
 def process_lead(db: Session, lead_id: int, llm: LLMClient | None = None, user_id: int | None = None,
                  with_followup: bool = True) -> Lead | None:

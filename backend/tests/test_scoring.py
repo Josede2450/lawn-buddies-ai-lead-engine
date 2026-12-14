@@ -158,10 +158,14 @@ def test_worker_queue_is_newest_first_without_duplicates():
     while not worker._q.empty():
         worker._q.get_nowait()
     worker._pending.clear()
+    worker.enqueue_followup(9)
     for lead_id in (1, 2, 3, 2):
         worker.enqueue(lead_id)
-    assert worker.queue_size() == 3
-    assert [worker._q.get_nowait()[0] for _ in range(3)] == [3, 2, 1]
+    assert worker.queue_size() == 4
+    order = [worker._q.get_nowait() for _ in range(4)]
+    # Scoring jobs first, newest first; the follow-up draft job last.
+    assert [(job[2], job[3]) for job in order] == [
+        (worker.PROCESS, 3), (worker.PROCESS, 2), (worker.PROCESS, 1), (worker.FOLLOWUP, 9)]
     worker._pending.clear()
     worker.note_chat_activity()
     assert worker.chat_is_active()
