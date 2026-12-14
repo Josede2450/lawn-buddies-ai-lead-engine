@@ -25,7 +25,7 @@ from app.agents import extraction as extraction_agent
 from app.agents import followup as followup_agent
 from app.agents.base import AgentResult
 from app.agents.llm import LLMClient, get_llm
-from app.core.business import mentions_mosquito_tick
+from app.core.business import corrected_category
 from app.models import AIProcessingRun, Lead, ScoringBreakdown
 from app.rag import store as rag
 from app.scoring import actions, engine
@@ -161,9 +161,9 @@ def process_inbound(db: Session, lead: Lead, cfg: BusinessConfig, llm: LLMClient
     ai_values = {k: grounded.get(k) for k in INBOUND_FIELDS}
     if ai_values.get("service_category") in (None, "unknown") and c.service_category != "unknown":
         ai_values["service_category"] = c.service_category
-    mosquito_fix = ai_values.get("service_category") in (None, "unknown", "pest_control") and mentions_mosquito_tick(text)
-    if mosquito_fix:
-        ai_values["service_category"] = "mosquito_tick_control"
+    keyword_fix = corrected_category(ai_values.get("service_category"), text)
+    if keyword_fix:
+        ai_values["service_category"] = keyword_fix
     ai_values["urgency"] = ai_values.get("urgency") or c.urgency
     ai_values["purchase_intent"] = ai_values.get("purchase_intent") or CLASS_TO_INTENT.get(c.classification)
     if ai_values.get("customer_type") == "unknown":
@@ -174,7 +174,7 @@ def process_inbound(db: Session, lead: Lead, cfg: BusinessConfig, llm: LLMClient
     _apply_fields(lead, pattern_contacts(text), "pattern_extracted", sources, overwrite=False)
 
     lead.classification = c.classification
-    if mosquito_fix and c.classification == "unsupported_service":
+    if keyword_fix and c.classification == "unsupported_service":
         lead.classification = "active_service_request"
     lead.classification_explanation = c.explanation
     lead.additional_requirements = e.additional_requirements or None

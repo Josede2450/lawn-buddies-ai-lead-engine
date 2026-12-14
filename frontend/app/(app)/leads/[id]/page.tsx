@@ -26,7 +26,7 @@ const FIELDS: { key: string; label: string; options?: string[] }[] = [
   { key: "email", label: "Email" },
   { key: "phone", label: "Phone" },
   { key: "requested_service", label: "Requested service" },
-  { key: "service_category", label: "Service category", options: ["lawn_mowing", "lawn_maintenance", "landscaping", "yard_cleanup", "leaf_removal", "hedge_trimming", "mulching", "commercial_maintenance", "mosquito_tick_control", "snow_removal", "tree_removal", "pest_control", "pool_service", "irrigation_install", "hardscaping_construction", "indoor_service", "other_unsupported", "unknown"] },
+  { key: "service_category", label: "Service category", options: ["lawn_mowing", "lawn_maintenance", "landscaping", "yard_cleanup", "leaf_removal", "hedge_trimming", "mulching", "commercial_maintenance", "mosquito_tick_control", "fertilization_weed_control", "aeration_overseeding", "snow_removal", "tree_removal", "pest_control", "pool_service", "irrigation_install", "hardscaping_construction", "indoor_service", "other_unsupported", "unknown"] },
   { key: "address", label: "Address" },
   { key: "city", label: "City" },
   { key: "state", label: "State" },

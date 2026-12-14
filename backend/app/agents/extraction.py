@@ -5,7 +5,8 @@ from app.schemas.agents import ExtractionOutput
 
 AGENT_NAME = "lead_extraction"
 # v3 (mixed-service rule) was tried and reverted: see docs/EVALUATION.md. v4: mosquito and tick control is offered.
-PROMPT_VERSION = "extract-v4"
+# v5: fertilization/weed control and aeration/overseeding are offered.
+PROMPT_VERSION = "extract-v5"
 
 SYSTEM = f"""You are the Lead Extraction Agent for a lawn care and landscaping company.
 Convert one customer message into JSON that matches the provided schema.
@@ -17,6 +18,8 @@ Extraction rules:
 - "budget" is only a money amount or range the customer wrote (e.g. "$200/month"). Otherwise null.
 - "requested_service": the service in the customer's own words. "service_category": the closest category,
   or "unknown" if no service is described. Mosquito or tick treatment of a yard is "mosquito_tick_control".
+  Fertilizing a lawn or treating lawn weeds is "fertilization_weed_control". Aeration, overseeding or
+  dethatching is "aeration_overseeding".
   Snow, trees, other pests (termites, rodents, insects indoors), pools, irrigation installs, patios/walls,
   and indoor work map to their unsupported categories.
 - "frequency": weekly | biweekly ("every two weeks", "every other week") | monthly | seasonal | one_time, else null.

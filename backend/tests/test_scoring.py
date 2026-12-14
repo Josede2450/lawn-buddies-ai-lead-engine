@@ -137,3 +137,33 @@ def test_service_area_rules():
     assert check_service_area("Springfield", None, None, SERVICE_AREA).status == "unknown"  # ask for the ZIP
     assert check_service_area("Holmdel", "NJ", "08753", SERVICE_AREA).status == "conflict"
     assert check_service_area("Aberdeen", "NJ", "07747", SERVICE_AREA).status == "in_area"  # shared ZIP
+
+
+def test_keyword_services_correct_unsupported_categories():
+    from app.core.business import corrected_category
+    assert corrected_category("pest_control", "Do you offer mosquito and tick control?") == "mosquito_tick_control"
+    assert corrected_category("unknown", "Do you offer lawn fertilization and weed control?") == "fertilization_weed_control"
+    assert corrected_category("other_unsupported", "Do you offer aeration and overseeding?") == "aeration_overseeding"
+    assert corrected_category(None, "my lawn needs dethatching") == "aeration_overseeding"
+    # An offered category the model chose is kept; unrelated text changes nothing.
+    assert corrected_category("lawn_mowing", "weekly mowing, and ticks are bad") is None
+    assert corrected_category("snow_removal", "plow my driveway") is None
+    assert corrected_category("pest_control", "termites in my basement") is None
+    for cat in ("mosquito_tick_control", "fertilization_weed_control", "aeration_overseeding"):
+        assert cat in SUPPORTED_SERVICES
+
+
+def test_worker_queue_is_newest_first_without_duplicates():
+    from app.services import worker
+    while not worker._q.empty():
+        worker._q.get_nowait()
+    worker._pending.clear()
+    for lead_id in (1, 2, 3, 2):
+        worker.enqueue(lead_id)
+    assert worker.queue_size() == 3
+    assert [worker._q.get_nowait()[0] for _ in range(3)] == [3, 2, 1]
+    worker._pending.clear()
+    worker.note_chat_activity()
+    assert worker.chat_is_active()
+    worker._last_chat[0] = float("-inf")
+    assert not worker.chat_is_active()

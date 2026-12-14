@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 ServiceCategory = Literal[
     "lawn_mowing", "lawn_maintenance", "landscaping", "yard_cleanup", "leaf_removal",
     "hedge_trimming", "mulching", "commercial_maintenance", "mosquito_tick_control",
+    "fertilization_weed_control", "aeration_overseeding",
     "snow_removal", "tree_removal", "pest_control", "pool_service", "irrigation_install",
     "hardscaping_construction", "indoor_service", "other_unsupported", "unknown",
 ]

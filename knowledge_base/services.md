@@ -13,6 +13,10 @@
 - **Yard cleanup**: spring and fall cleanups, removal of sticks, debris and overgrowth.
 - **Leaf removal**: fall leaf blowing, collection and haul-away.
 
+## Lawn health treatments
+- **Lawn fertilization and weed control**: seasonal fertilizer applications plus weed control for the lawn (crabgrass prevention in spring, broadleaf weeds such as dandelions and clover through the season). Available as a one-time treatment or a seasonal program.
+- **Aeration and overseeding**: core aeration to loosen compacted soil, followed by overseeding to thicken thin or bare areas. Best in early fall or spring; usually a one-time visit each year.
+
 ## Mosquito and tick control
 - **Mosquito and tick control**: outdoor yard treatment that targets mosquitoes and ticks in lawns, shrubs, beds and shady edges. Available as a one-time treatment (for example before an event) or as a recurring program through the warm season.
 - This covers outdoor mosquito and tick treatment only. Other pest control (termites, rodents, insects inside the home) is not offered.

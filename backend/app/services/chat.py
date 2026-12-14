@@ -24,12 +24,12 @@ from sqlalchemy.orm import Session
 
 from app.agents import conversation as conversation_agent
 from app.agents.llm import LLMClient, get_llm
-from app.core.business import UNSUPPORTED_SERVICES, mentions_mosquito_tick
+from app.core.business import UNSUPPORTED_SERVICES, corrected_category
 from app.models import Appointment, Conversation, Lead, utcnow
 from app.rag import store as rag
 from app.scoring.service_area import check_service_area
 from app.security.sanitize import clean_text
-from app.services import audit, intake, scheduling
+from app.services import audit, intake, scheduling, worker
 from app.services.app_config import BusinessConfig, get_config
 from app.services.grounding import ground_fields, pattern_contacts
 from app.services.pipeline import record_run
@@ -328,6 +328,7 @@ def turn(db: Session, conv: Conversation, message: str, llm: LLMClient | None = 
     text = clean_text(message, 1000)
     if not text:
         raise ValueError("Message is empty")
+    worker.note_chat_activity()  # pause background lead processing so this reply gets the local model
     if len(conv.messages) >= MAX_TURNS * 2:
         raise ValueError("This conversation has reached its length limit. Please start a new chat.")
 
@@ -381,10 +382,10 @@ def turn(db: Session, conv: Conversation, message: str, llm: LLMClient | None = 
         for k, v in grounded.items():
             if v not in (None, ""):
                 captured[k] = v
-        # The small model often files mosquito/tick requests under general pest control, which is not offered.
-        if captured.get("service_category") in (None, "unknown", "pest_control") and mentions_mosquito_tick(
-                f"{captured.get('requested_service') or ''} {text}"):
-            captured["service_category"] = "mosquito_tick_control"
+        # The small model often files mosquito/tick, fertilization or aeration requests under an unsupported category.
+        fixed = corrected_category(captured.get("service_category"), f"{captured.get('requested_service') or ''} {text}")
+        if fixed:
+            captured["service_category"] = fixed
         answer = result.output.reply.strip()[:800]
         # The model was told the area status from *before* this message. If this message is what put the
         # property outside New Jersey, code says so itself instead of using the model's answer.

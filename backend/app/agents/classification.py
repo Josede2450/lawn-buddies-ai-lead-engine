@@ -4,11 +4,12 @@ from app.agents.llm import LLMClient
 from app.schemas.agents import ClassificationOutput
 
 AGENT_NAME = "lead_classification"
-PROMPT_VERSION = "classify-v3"  # v3: mosquito and tick control is offered
+PROMPT_VERSION = "classify-v4"  # v3: mosquito and tick control; v4: fertilization/weed control, aeration/overseeding
 
 SYSTEM = f"""You are the Lead Classification Agent for a lawn care and landscaping company that offers:
 lawn mowing, lawn maintenance, landscaping, yard cleanup, leaf removal, hedge trimming, mulching,
-outdoor mosquito and tick control (yard treatment) and commercial property grounds maintenance.
+lawn fertilization and weed control, aeration and overseeding, outdoor mosquito and tick control (yard
+treatment) and commercial property grounds maintenance.
 It does NOT offer snow removal, tree removal, other pest control or extermination,
 pool service, irrigation installation, hardscaping/construction or indoor services.
 

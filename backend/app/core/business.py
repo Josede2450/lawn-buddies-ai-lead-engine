@@ -17,6 +17,8 @@ SUPPORTED_SERVICES: dict[str, str] = {
     "mulching": "Mulching",
     "commercial_maintenance": "Commercial property grounds maintenance",
     "mosquito_tick_control": "Mosquito and tick control (outdoor yard treatment)",
+    "fertilization_weed_control": "Lawn fertilization and weed control",
+    "aeration_overseeding": "Aeration and overseeding",
 }
 
 # Categories the AI may return that the demo business does NOT offer.
@@ -31,12 +33,32 @@ UNSUPPORTED_SERVICES: dict[str, str] = {
     "other_unsupported": "Other service not offered",
 }
 
-_MOSQUITO_TICK = re.compile(r"\bmosquito(?:e?s)?\b|\bticks?\b", re.I)
+# Services the small local model tends to file under the wrong (often unsupported) category.
+# Code corrects the category when the customer's own words clearly name one of these offered services.
+_KEYWORD_SERVICES: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\bmosquito(?:e?s)?\b|\bticks?\b", re.I), "mosquito_tick_control"),
+    (re.compile(r"\bfertili[sz]\w*|\bweed[- ]?(?:control|killer|treatment|prevention|and feed)|\bcrabgrass\b"
+                r"|\bpre-?emergent\b|\bweeds? (?:in|all over) (?:my|the) (?:lawn|grass|yard)", re.I),
+     "fertilization_weed_control"),
+    (re.compile(r"\baerat\w*|\bover-?seed\w*|\bdethatch\w*", re.I), "aeration_overseeding"),
+]
 
 
-def mentions_mosquito_tick(text: str | None) -> bool:
-    """The local model often files mosquito/tick requests under general pest control (not offered); code corrects it."""
-    return bool(text and _MOSQUITO_TICK.search(text))
+def keyword_service(text: str | None) -> str | None:
+    """The offered service clearly named in the customer's words, if any (first match wins)."""
+    if not text:
+        return None
+    for pattern, category in _KEYWORD_SERVICES:
+        if pattern.search(text):
+            return category
+    return None
+
+
+def corrected_category(current: str | None, text: str | None) -> str | None:
+    """Replace a missing or unsupported category when the text clearly names an offered keyword service."""
+    if current in SUPPORTED_SERVICES:
+        return None
+    return keyword_service(text)
 
 
 ALL_SERVICE_CATEGORIES = [*SUPPORTED_SERVICES, *UNSUPPORTED_SERVICES, "unknown"]
