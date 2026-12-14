@@ -59,10 +59,10 @@ export default function FinderPage() {
       <PageHeader title="Lead Finder" description="Outbound discovery over a synthetic local business directory. The AI judges whether a business could benefit from lawn care; it never claims the business wants to buy." />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Demo directory" description="50 fictional businesses (seed 42)">
+        <Panel title="Demo directory" description="A new batch of 12 fictional businesses every run">
           <div className="grid gap-3">
             <Button className="pressable h-9 w-fit" disabled={!!busy}
-                    onClick={() => act("demo", async () => { const r = await post<{ created: number }>("/api/discovery/demo-directory/load?limit=50"); toast.success(`${r.created} businesses queued for the discovery agent`); })}>
+                    onClick={() => act("demo", async () => { const r = await post<{ created: number }>("/api/discovery/demo-directory/random?count=12"); toast.success(`${r.created} new businesses queued for the discovery agent`); })}>
               {busy === "demo" ? <Loader2 className="size-4 animate-spin" /> : <Radar className="size-4" aria-hidden />} Run discovery on demo directory
             </Button>
             <button onClick={() => setShowDir(!showDir)} className="w-fit text-xs text-primary hover:underline">{showDir ? "Hide" : "Preview"} directory records</button>

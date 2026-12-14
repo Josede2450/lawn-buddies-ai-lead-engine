@@ -225,7 +225,7 @@ export function AssistantApp({ children }: { children: ReactNode }) {
           followReplies.current = nearBottom;
           setShowLatest(!nearBottom);
         }}>
-          {!a.restoring && <p className="chat-date"><span>{empty ? "Example conversation" : a.messages[0]?.at && new Date(a.messages[0].at).toDateString() !== new Date().toDateString() ? new Date(a.messages[0].at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Today"}</span></p>}
+          {!a.restoring && <p className="chat-date"><span>{empty ? "Today" : a.messages[0]?.at && new Date(a.messages[0].at).toDateString() !== new Date().toDateString() ? new Date(a.messages[0].at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "Today"}</span></p>}
           {empty && !a.restoring && <div className="mx-auto w-full max-w-[1000px] pt-4"><Welcome /></div>}
           {!empty && <div role="log" aria-live="polite" aria-label="Conversation" className="mx-auto grid w-full max-w-[1000px] gap-5 py-4">
             {a.messages.map((m, i) => <MessageView key={i} m={m} onPick={i === a.messages.length - 1 && !a.busy ? ask : undefined} />)}

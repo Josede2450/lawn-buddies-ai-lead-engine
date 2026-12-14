@@ -28,7 +28,7 @@ export function Sidebar({ recent, current, busy, appointments, onNew, onOpen, on
           <span className="block text-[11px] tracking-widest text-[#d9e5db] uppercase">Lawn Care &amp; Pest Control</span>
         </span>
       </Link>
-      <button type="button" aria-haspopup="dialog" onClick={() => onMenu("new")} disabled={busy}
+      <button type="button" aria-haspopup="dialog" onClick={() => onMenu("new")}
               className="new-chat relative flex min-h-13 w-full shrink-0 items-center gap-3 rounded-xl bg-[#b9da45] px-4 text-left font-bold text-[#142b17] disabled:opacity-60">
         <MessageCircle className="size-5" aria-hidden /> New Chat <Plus className="ml-auto size-5" aria-hidden />
       </button>
@@ -54,7 +54,7 @@ export function Sidebar({ recent, current, busy, appointments, onNew, onOpen, on
           {recent.length === 0 && <li className={EMPTY_TEXT}>Chats you start on this device appear here.</li>}
           {recent.map(r => (
             <li key={r.id}>
-              <button type="button" disabled={busy} onClick={() => onOpen(r.id)} aria-current={r.id === current ? "true" : undefined}
+              <button type="button" onClick={() => onOpen(r.id)} aria-current={r.id === current ? "true" : undefined}
                       className={cn(ROW, r.id === current && "bg-[#244d3c] font-semibold")}>
                 <MessageCircle className="size-5 shrink-0" aria-hidden /><span className="truncate">{r.title}</span>
               </button>

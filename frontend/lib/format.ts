@@ -38,6 +38,7 @@ const LABELS: Record<string, string> = {
   hedge_trimming: "Hedge trimming",
   mulching: "Mulching",
   commercial_maintenance: "Commercial maintenance",
+  mosquito_tick_control: "Mosquito & tick control",
   snow_removal: "Snow removal",
   tree_removal: "Tree removal",
   pest_control: "Pest control",

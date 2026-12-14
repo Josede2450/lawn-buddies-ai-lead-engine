@@ -5,6 +5,7 @@ created for this prototype. They are NOT verified Lawn Buddies policies.
 Defaults live here; admins can override services, service areas and scoring
 weights at runtime (stored in the app_settings table).
 """
+import re
 
 SUPPORTED_SERVICES: dict[str, str] = {
     "lawn_mowing": "Lawn mowing",
@@ -15,19 +16,28 @@ SUPPORTED_SERVICES: dict[str, str] = {
     "hedge_trimming": "Hedge and shrub trimming",
     "mulching": "Mulching",
     "commercial_maintenance": "Commercial property grounds maintenance",
+    "mosquito_tick_control": "Mosquito and tick control (outdoor yard treatment)",
 }
 
 # Categories the AI may return that the demo business does NOT offer.
 UNSUPPORTED_SERVICES: dict[str, str] = {
     "snow_removal": "Snow removal",
     "tree_removal": "Tree removal / large tree work",
-    "pest_control": "Pest control / extermination",
+    "pest_control": "Pest control / extermination (other than outdoor mosquito and tick treatment)",
     "pool_service": "Pool cleaning or repair",
     "irrigation_install": "Irrigation system installation",
     "hardscaping_construction": "Hardscaping / construction (patios, retaining walls)",
     "indoor_service": "Indoor / non-outdoor service",
     "other_unsupported": "Other service not offered",
 }
+
+_MOSQUITO_TICK = re.compile(r"\bmosquito(?:e?s)?\b|\bticks?\b", re.I)
+
+
+def mentions_mosquito_tick(text: str | None) -> bool:
+    """The local model often files mosquito/tick requests under general pest control (not offered); code corrects it."""
+    return bool(text and _MOSQUITO_TICK.search(text))
+
 
 ALL_SERVICE_CATEGORIES = [*SUPPORTED_SERVICES, *UNSUPPORTED_SERVICES, "unknown"]
 

@@ -89,6 +89,9 @@ export function useAssistant() {
   // Set only when a booking happens live, so reopening an old chat doesn't replay the popup.
   const [justBooked, setJustBooked] = useState<PublicAppointment | null>(null);
   const sidRef = useRef<string | null>(null);
+  // Bumped by newChat/load so a reply still in flight for the old chat is cancelled and ignored.
+  const genRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   const apply = useCallback((s: Pick<ChatState, "session_id" | "messages" | "status" | "reference">) => {
     sidRef.current = s.session_id;
@@ -98,10 +101,21 @@ export function useAssistant() {
     setReference(s.reference);
   }, []);
 
+  const cancelPending = useCallback(() => {
+    genRef.current += 1;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setBusy(false);
+  }, []);
+
   const load = useCallback(async (id: string) => {
     setError(null);
+    if (id !== sidRef.current) cancelPending();
+    const gen = genRef.current;
     try {
-      apply(await get<ChatState>(`/api/public/chat/${id}`));
+      const s = await get<ChatState>(`/api/public/chat/${id}`);
+      if (gen !== genRef.current) return false;
+      apply(s);
       localStorage.setItem(CURRENT_KEY, id);
       return true;
     } catch (e) {
@@ -113,7 +127,7 @@ export function useAssistant() {
       }
       return false;
     }
-  }, [apply]);
+  }, [apply, cancelPending]);
 
   // Restore the last conversation on this device, if any.
   useEffect(() => {
@@ -132,6 +146,8 @@ export function useAssistant() {
   }, [apply]);
 
   const newChat = useCallback(() => {
+    cancelPending();
+    setJustBooked(null);
     sidRef.current = null;
     setSessionId(null);
     setMessages([]);
@@ -139,11 +155,12 @@ export function useAssistant() {
     setStatus("active");
     setError(null);
     localStorage.removeItem(CURRENT_KEY);
-  }, []);
+  }, [cancelPending]);
 
-  const ensureSession = useCallback(async (firstLine: string) => {
+  const ensureSession = useCallback(async (firstLine: string, gen: number) => {
     if (sidRef.current) return sidRef.current;
     const s = await post<ChatState>("/api/public/chat/start");
+    if (gen !== genRef.current) throw new DOMException("Chat was replaced", "AbortError");
     sidRef.current = s.session_id;
     setSessionId(s.session_id);
     localStorage.setItem(CURRENT_KEY, s.session_id);
@@ -156,22 +173,29 @@ export function useAssistant() {
   const send = useCallback(async (raw: string): Promise<boolean> => {
     const text = raw.trim();
     if (!text || busy) return false;
+    const gen = genRef.current;
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    const stale = () => gen !== genRef.current;
     setBusy(true);
     setError(null);
     setMessages((m) => [...m, { role: "customer", content: text }, { role: "assistant", content: "", streaming: true }]);
-    const replace = (reply: UiMessage | null) =>
+    const replace = (reply: UiMessage | null) => {
+      if (stale()) return;
       setMessages((m) => {
         const rest = m.slice(0, -1);
         return reply ? [...rest, reply] : rest.slice(0, -1);
       });
+    };
     let finished = false;
     try {
-      const sid = await ensureSession(text);
+      const sid = await ensureSession(text, gen);
       const res = await fetch(`/api/public/chat/${sid}/stream`, {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json", "X-Requested-With": "lead-engine" },
         body: JSON.stringify({ message: text }),
+        signal: ctrl.signal,
       });
       if (!res.ok || !res.body) {
         const body = await res.json().catch(() => null) as { detail?: string } | null;
@@ -179,6 +203,7 @@ export function useAssistant() {
           : res.status === 429 ? "You're sending messages quickly — please wait a moment." : "The assistant could not reply.");
       }
       for await (const ev of readEvents(res)) {
+        if (stale()) return false;
         if (ev.event === "delta") {
           const t = (ev.data as { text: string }).text;
           setMessages((m) => [...m.slice(0, -1), { role: "assistant", content: t, streaming: true }]);
@@ -193,6 +218,7 @@ export function useAssistant() {
           throw new ApiError(422, (ev.data as { detail: string }).detail);
         }
       }
+      if (stale()) return false;
       if (!finished) {
         // The stream was cut (proxy or network). The server may still have saved the turn: re-sync.
         const ok = sidRef.current ? await load(sidRef.current) : false;
@@ -201,28 +227,34 @@ export function useAssistant() {
       }
       return true;
     } catch (e) {
+      if (stale()) return false; // the customer started or opened another chat: drop this reply quietly
       if (!finished) replace(null);
       setError(e instanceof ApiError ? e.message : "Cannot reach the assistant. Is the backend running?");
       return false;
     } finally {
-      setBusy(false);
+      if (!stale()) {
+        setBusy(false);
+        abortRef.current = null;
+      }
     }
   }, [busy, ensureSession, load]);
 
   const requestHuman = useCallback(async () => {
     if (busy) return;
+    const gen = genRef.current;
     setBusy(true);
     setError(null);
     try {
-      const sid = await ensureSession("Asked to talk to a person");
+      const sid = await ensureSession("Asked to talk to a person", gen);
       const out = await post<ChatTurn>(`/api/public/chat/${sid}/handoff`);
+      if (gen !== genRef.current) return;
       setMessages((m) => [...m, out.reply]);
       setStatus(out.status);
       setReference(out.reference);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Could not reach the team right now.");
+      if (gen === genRef.current) setError(e instanceof ApiError ? e.message : "Could not reach the team right now.");
     } finally {
-      setBusy(false);
+      if (gen === genRef.current) setBusy(false);
     }
   }, [busy, ensureSession]);
 

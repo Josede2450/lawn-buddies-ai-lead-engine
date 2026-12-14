@@ -4,7 +4,8 @@ from app.agents.llm import LLMClient
 from app.schemas.agents import ExtractionOutput
 
 AGENT_NAME = "lead_extraction"
-PROMPT_VERSION = "extract-v2"  # v3 (mixed-service rule) was tried and reverted: see docs/EVALUATION.md
+# v3 (mixed-service rule) was tried and reverted: see docs/EVALUATION.md. v4: mosquito and tick control is offered.
+PROMPT_VERSION = "extract-v4"
 
 SYSTEM = f"""You are the Lead Extraction Agent for a lawn care and landscaping company.
 Convert one customer message into JSON that matches the provided schema.
@@ -15,7 +16,8 @@ Extraction rules:
 - Do not infer a state from a city name. Fill "state" only if the state is written (e.g. "NJ", "New Jersey").
 - "budget" is only a money amount or range the customer wrote (e.g. "$200/month"). Otherwise null.
 - "requested_service": the service in the customer's own words. "service_category": the closest category,
-  or "unknown" if no service is described. Snow, trees, pests, pools, irrigation installs, patios/walls,
+  or "unknown" if no service is described. Mosquito or tick treatment of a yard is "mosquito_tick_control".
+  Snow, trees, other pests (termites, rodents, insects indoors), pools, irrigation installs, patios/walls,
   and indoor work map to their unsupported categories.
 - "frequency": weekly | biweekly ("every two weeks", "every other week") | monthly | seasonal | one_time, else null.
 - "urgency": high (ASAP, today, this week, emergency, event soon) | medium (within a few weeks / next month) |

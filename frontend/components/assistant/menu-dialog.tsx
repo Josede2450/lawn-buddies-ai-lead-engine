@@ -75,14 +75,14 @@ export function MenuDialog({section, onSection, onClose, recent, current, appoin
           <h2>{active.title}</h2>
           {section === "new" && <>
             <p>Start a conversation about your lawn. Your previous chats stay in Recent Chats.</p>
-            <button className="menu-action" disabled={busy} onClick={() => onNew("")}><Plus aria-hidden /> Start new chat</button>
+            <button className="menu-action" onClick={() => onNew("")}><Plus aria-hidden /> Start new chat</button>
             <h3>Start with a question</h3>
-            {["What services do you offer?", "I'd like a quote for lawn care.", "I'd like to schedule a visit."].map(prompt => <button className="menu-item" key={prompt} disabled={busy} onClick={() => onNew(prompt)}>{prompt}<ChevronRight aria-hidden /></button>)}
+            {["What services do you offer?", "I'd like a quote for lawn care.", "I'd like to schedule a visit."].map(prompt => <button className="menu-item" key={prompt} onClick={() => onNew(prompt)}>{prompt}<ChevronRight aria-hidden /></button>)}
           </>}
           {section === "history" && <>
             <label className="menu-search"><Search aria-hidden /><input type="search" aria-label="Search conversations" placeholder="Search conversations" value={query} onChange={e => setQuery(e.target.value)} /></label>
             {filtered.length === 0 && <p>{recent.length ? "No matching conversations." : "Chats you start on this device appear here."}</p>}
-            {filtered.map(chat => <button className="menu-item" key={chat.id} disabled={busy} onClick={() => onOpen(chat.id)}>
+            {filtered.map(chat => <button className="menu-item" key={chat.id} onClick={() => onOpen(chat.id)}>
               <MessageCircle aria-hidden /><span>{chat.title}<small>{dateTime(chat.at)}</small></span>
               {current === chat.id ? <Check aria-label="Current chat" /> : <ChevronRight aria-hidden />}
             </button>)}
@@ -91,7 +91,7 @@ export function MenuDialog({section, onSection, onClose, recent, current, appoin
           {section === "services" && <Services busy={busy} onAsk={onAsk} />}
           {section === "appointments" && <>
             <p>{appointments.length ? "Select a visit to open its conversation." : "No visits booked yet."}</p>
-            {appointments.map(a => <button key={a.reference} className="menu-item" disabled={busy} onClick={() => onOpen(a.session_id)}><CalendarCheck2 aria-hidden /><span>{a.when}<small>{a.service} · {a.location} · {a.reference}</small></span><ChevronRight aria-hidden /></button>)}
+            {appointments.map(a => <button key={a.reference} className="menu-item" onClick={() => onOpen(a.session_id)}><CalendarCheck2 aria-hidden /><span>{a.when}<small>{a.service} · {a.location} · {a.reference}</small></span><ChevronRight aria-hidden /></button>)}
           </>}
           {section === "settings" && <><h3>Appearance</h3><label className="menu-item"><span>Larger chat text<small>Increase message text size on this device.</small></span><input type="checkbox" checked={largeText} onChange={e => onTextChange(e.target.checked)} /></label></>}
         </section>

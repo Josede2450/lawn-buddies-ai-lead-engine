@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.agents import conversation as conversation_agent
 from app.agents.llm import LLMClient, get_llm
-from app.core.business import UNSUPPORTED_SERVICES
+from app.core.business import UNSUPPORTED_SERVICES, mentions_mosquito_tick
 from app.models import Appointment, Conversation, Lead, utcnow
 from app.rag import store as rag
 from app.scoring.service_area import check_service_area
@@ -49,6 +49,8 @@ _CHANGE_WORDS = re.compile(r"resched|\bchange\b|\bmove\b|\binstead\b|\bactually\
 # The model sometimes claims it booked a visit. Only code books, so such a claim is replaced when nothing exists.
 _CLAIMS_BOOKED = re.compile(
     r"\b(?:i|we)(?:['’]ve| have)?\s+(?:now\s+|just\s+|already\s+)?(?:booked|scheduled|confirmed)\s+(?:your|you|the|a|an|that|it)\b"
+    r"|\b(?:i|we)(?:['’]ll| will|['’]m| am|['’]re| are)\s+(?:now\s+|just\s+|going to\s+|go ahead and\s+)?"
+    r"(?:book|schedul|confirm)\w*\s+(?:your|you|the|a|an|that|it|this)\b"
     r"|\byou(?:['’]re| are)\s+(?:now\s+|all\s+)?(?:booked|scheduled)\b"
     r"|\b(?:visit|appointment|service|booking|mowing)\b[^.?!]{0,60}?\b(?:is|has been)\s+(?:now\s+)?(?:booked|scheduled|confirmed)\b",
     re.I)
@@ -228,6 +230,11 @@ def not_booked_message(captured: dict, cfg: BusinessConfig) -> str:
     status = _area(captured, cfg).status
     if status == "out_of_area":
         return OUT_OF_AREA_NOTE
+    category = captured.get("service_category")
+    if category in UNSUPPORTED_SERVICES:
+        label = UNSUPPORTED_SERVICES[category].split(" / ")[0].lower()
+        return (f"Your visit isn't booked yet: we don't offer {label}. "
+                "Which of our services would you like instead (for example mowing, cleanup or mosquito and tick control)?")
     if "location" in missing and status == "conflict":
         return "Your visit isn't booked yet: that town and ZIP code don't match. Could you check the 5-digit ZIP code?"
     wording = {"service": "the service you need", "location": "your town or 5-digit ZIP code",
@@ -374,6 +381,10 @@ def turn(db: Session, conv: Conversation, message: str, llm: LLMClient | None = 
         for k, v in grounded.items():
             if v not in (None, ""):
                 captured[k] = v
+        # The small model often files mosquito/tick requests under general pest control, which is not offered.
+        if captured.get("service_category") in (None, "unknown", "pest_control") and mentions_mosquito_tick(
+                f"{captured.get('requested_service') or ''} {text}"):
+            captured["service_category"] = "mosquito_tick_control"
         answer = result.output.reply.strip()[:800]
         # The model was told the area status from *before* this message. If this message is what put the
         # property outside New Jersey, code says so itself instead of using the model's answer.

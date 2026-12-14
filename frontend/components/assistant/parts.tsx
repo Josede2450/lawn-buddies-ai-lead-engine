@@ -41,33 +41,12 @@ export function Shortcuts({ onAsk, busy }: { onAsk: Ask; busy: boolean }) {
 
 export function Welcome() {
   return (
-    <section aria-label="Example conversation" className="grid gap-4 sm:gap-5">
-      <MessageView m={{ role: "customer", content: "What services do you offer?" }} />
+    <section aria-label="Start a conversation" className="grid gap-4 sm:gap-5">
       <div className="assistant-msg flex items-start gap-3">
         <AssistantAvatar />
         <div className="home-bubble">
-          <p>We offer professional lawn care services, including:</p>
-          <ul className="my-2 grid gap-1.5">
-            {[
-              ["Lawn mowing and edging", "keep your lawn neat and even."],
-              ["Hedge trimming", "shape shrubs and maintain clean borders."],
-              ["Mulching", "refresh your garden beds."],
-            ].map(([service, detail]) => (
-              <li key={service} className="flex items-baseline gap-2">
-                <span aria-hidden className="font-bold text-[#529c08]">✓</span>
-                <span><strong>{service}</strong> — {detail}</span>
-              </li>
-            ))}
-          </ul>
-          <p>Would you like a quote or to schedule a service?</p>
-        </div>
-      </div>
-      <MessageView m={{ role: "customer", content: "I’d like to get a quote for lawn care." }} />
-      <div className="assistant-msg flex items-start gap-3">
-        <AssistantAvatar />
-        <div className="home-bubble">
-          <h2 className="font-semibold">How can I help you today?</h2>
-          <p className="mt-1">To get started, share your town or ZIP code and the service you’re interested in.</p>
+          <h2 className="font-semibold">Hi! How can I help with your yard today?</h2>
+          <p className="mt-1">Type a message below to get started. You can ask about our services, get a quote or book a visit.</p>
         </div>
       </div>
     </section>

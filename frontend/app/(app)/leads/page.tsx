@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 const SOURCES = ["web_form", "chat", "message", "sms_simulated", "email_simulated", "social_simulated", "csv_import", "json_import",
   "demo_dataset", "directory_import", "directory_demo", "manual_prospect"];
 const SERVICES = ["lawn_mowing", "lawn_maintenance", "landscaping", "yard_cleanup", "leaf_removal", "hedge_trimming", "mulching",
-  "commercial_maintenance", "snow_removal", "tree_removal", "pest_control", "pool_service", "irrigation_install", "hardscaping_construction", "indoor_service", "unknown"];
+  "commercial_maintenance", "mosquito_tick_control", "snow_removal", "tree_removal", "pest_control", "pool_service", "irrigation_install", "hardscaping_construction", "indoor_service", "unknown"];
 const STATUSES = ["qualified", "needs_review", "existing_customer", "disqualified", "spam", "processing_failed", "pending"];
 
 type SortKey = "created_at" | "lead_score" | "qualification_status" | "source";

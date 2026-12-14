@@ -11,7 +11,7 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.models import Lead, User
 from app.security.deps import get_current_user
-from app.services import files, intake
+from app.services import demo_directory, files, intake
 
 router = APIRouter(prefix="/api/discovery", tags=["lead discovery"])
 
@@ -58,6 +58,15 @@ def load_demo_directory(limit: int = 50, db: Session = Depends(get_db), user: Us
         raise HTTPException(status_code=404, detail="Demo directory not found")
     records = json.loads(path.read_text(encoding="utf-8"))["records"][: max(1, min(limit, 200))]
     return _queue_records(db, records, "directory_demo", user)
+
+
+@router.post("/demo-directory/random", status_code=202)
+def load_random_directory(count: int = 12, db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> dict:
+    """Generate a fresh batch of fictional businesses and run discovery on them (different every call)."""
+    records = demo_directory.generate(max(1, min(count, 50)))
+    result = _queue_records(db, records, "directory_demo", user)
+    result["businesses"] = [r["business_name"] for r in records]
+    return result
 
 
 class ProspectIn(BaseModel):
